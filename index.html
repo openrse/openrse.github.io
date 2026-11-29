@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="OpenRSE 是自动化推荐算法研究框架：在固定评测协议下提出、实现和验证改进，并记录实验依据。">
+    <meta name="theme-color" content="#faf8f5">
+    <link rel="canonical" href="https://openrse.github.io/">
+    <link rel="icon" type="image/svg+xml" href="assets/logo/openrse_fox.svg">
+    <title>OpenRSE · 自动化推荐算法研究</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #4d2f34;
+        --muted: #68575b;
+        --accent: #d1582c;
+        --paper: #faf8f5;
+        --line: #e8dedb;
+      }
+
+      * { box-sizing: border-box; }
+
+      html { scroll-behavior: smooth; }
+
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--paper);
+        font-family: "Segoe UI", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a { color: inherit; }
+
+      .topbar,
+      .content,
+      .footer-inner {
+        width: min(100% - 48px, 1120px);
+        margin-inline: auto;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        min-height: 76px;
+        gap: 24px;
+      }
+
+      .home-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        font-size: 18px;
+        font-weight: 700;
+        letter-spacing: -.02em;
+        text-decoration: none;
+      }
+
+      .home-link img { width: 34px; height: 34px; }
+
+      .nav {
+        display: flex;
+        align-items: center;
+        gap: 30px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .nav a { text-decoration: none; }
+      .nav a:hover, .nav a:focus-visible { color: var(--accent); }
+
+      .hero {
+        min-height: 620px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 78px 24px 96px;
+        text-align: center;
+      }
+
+      .eyebrow {
+        margin: 0 0 14px;
+        color: var(--accent);
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(24px, 3.4vw, 36px);
+        font-weight: 650;
+        letter-spacing: -.035em;
+        line-height: 1.35;
+      }
+
+      .brand-lockup {
+        display: flex;
+        align-items: center;
+        gap: 2%;
+        width: min(100%, 760px);
+        margin: 34px auto 30px;
+      }
+
+      .brand-lockup .fox {
+        display: block;
+        width: 19%;
+        flex: 0 0 19%;
+        height: auto;
+      }
+
+      .brand-lockup .wordmark {
+        display: block;
+        width: 79%;
+        height: auto;
+      }
+
+      .hero-description {
+        max-width: 660px;
+        margin: 0;
+        color: var(--muted);
+        font-size: clamp(15px, 1.8vw, 18px);
+        line-height: 1.85;
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 30px;
+      }
+
+      .button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 46px;
+        padding: 0 22px;
+        border: 1px solid var(--ink);
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 700;
+        text-decoration: none;
+        transition: transform .18s ease, background-color .18s ease;
+      }
+
+      .button:hover { transform: translateY(-2px); }
+      .button.primary { background: var(--ink); color: white; }
+      .button.primary:hover { background: #693e45; }
+      .button.secondary { background: transparent; }
+      .button.secondary:hover { background: #f0e9e5; }
+
+      .section {
+        padding: 78px 0;
+        border-top: 1px solid var(--line);
+      }
+
+      .section-label {
+        margin: 0 0 12px;
+        color: var(--accent);
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+      }
+
+      h2 {
+        margin: 0 0 14px;
+        font-size: clamp(26px, 3vw, 36px);
+        letter-spacing: -.03em;
+      }
+
+      .section-intro {
+        max-width: 690px;
+        margin: 0;
+        color: var(--muted);
+        font-size: 16px;
+        line-height: 1.8;
+      }
+
+      .steps {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 18px;
+        margin-top: 32px;
+      }
+
+      .step {
+        min-height: 182px;
+        padding: 26px;
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: white;
+      }
+
+      .step-number {
+        color: var(--accent);
+        font-size: 13px;
+        font-weight: 800;
+      }
+
+      .step h3 { margin: 22px 0 8px; font-size: 20px; }
+      .step p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.7; }
+
+      .task-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 28px;
+      }
+
+      .task-list span {
+        padding: 10px 16px;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: white;
+        font-size: 14px;
+        font-weight: 700;
+      }
+
+      footer { border-top: 1px solid var(--line); }
+
+      .footer-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 30px 0;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .footer-inner a { color: var(--ink); text-decoration: none; }
+      .footer-inner a:hover { text-decoration: underline; }
+
+      @media (max-width: 640px) {
+        .topbar, .content, .footer-inner { width: min(100% - 36px, 1120px); }
+        .nav { gap: 14px; }
+        .nav a[href^="#"] { display: none; }
+        .hero { min-height: 560px; padding: 64px 18px 80px; }
+        .brand-lockup { margin: 30px auto 26px; }
+        .steps { grid-template-columns: 1fr; }
+        .step { min-height: 0; }
+        .footer-inner { align-items: flex-start; flex-direction: column; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        .button { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="home-link" href="#top" aria-label="OpenRSE 首页">
+        <img src="assets/logo/openrse_fox.svg" alt="">
+        <span>OpenRSE</span>
+      </a>
+      <nav class="nav" aria-label="主导航">
+        <a href="#workflow">工作流</a>
+        <a href="#tasks">内置任务</a>
+        <a href="https://github.com/Mintwyz/OpenRSE">GitHub ↗</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero" aria-labelledby="hero-title">
+        <p class="eyebrow">Autonomous research for recommender systems</p>
+        <h1 id="hero-title">接入你的推荐算法，进化交给 Agent</h1>
+        <div class="brand-lockup" role="img" aria-label="OpenRSE Logo">
+          <img class="fox" src="assets/logo/openrse_fox.svg" alt="">
+          <img class="wordmark" src="assets/logo/openrse_wordmark_brown.svg" alt="">
+        </div>
+        <p class="hero-description">
+          OpenRSE 在固定的数据与评测协议下运行基线，提出并实现改进，训练和评测候选，记录每一步实验依据。
+        </p>
+        <div class="actions">
+          <a class="button primary" href="https://github.com/Mintwyz/OpenRSE">查看代码 ↗</a>
+          <a class="button secondary" href="#workflow">了解工作流 ↓</a>
+        </div>
+      </section>
+
+      <section class="section" id="workflow" aria-labelledby="workflow-title">
+        <div class="content">
+          <p class="section-label">How it works</p>
+          <h2 id="workflow-title">从想法到可核验的实验</h2>
+          <p class="section-intro">围绕现有推荐模型，OpenRSE 将研究拆分为提议、执行和自进化三个阶段，并保留代码、评测结果与反馈。</p>
+          <div class="steps">
+            <article class="step">
+              <span class="step-number">01 / PROPOSAL</span>
+              <h3>提出方案</h3>
+              <p>结合任务目标和已有证据，确定本轮要验证的改进。</p>
+            </article>
+            <article class="step">
+              <span class="step-number">02 / EXECUTION</span>
+              <h3>实现与评测</h3>
+              <p>修改代码、运行训练，并按固定协议评估候选。</p>
+            </article>
+            <article class="step">
+              <span class="step-number">03 / EVOLUTION</span>
+              <h3>利用反馈</h3>
+              <p>记录结果与经验，为下一轮研究提供依据。</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" id="tasks" aria-labelledby="tasks-title">
+        <div class="content">
+          <p class="section-label">Research tasks</p>
+          <h2 id="tasks-title">六项内置推荐任务</h2>
+          <p class="section-intro">覆盖序列推荐、点击预测、双场景推荐等研究场景。任务配置和执行说明见项目仓库。</p>
+          <div class="task-list" aria-label="内置任务列表">
+            <span>TIGER</span><span>HSTU</span><span>WuKong</span>
+            <span>RankMixer</span><span>IntSR</span><span>OneTrans</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="footer-inner">
+        <span>© OpenRSE · Automated research for recommender systems</span>
+        <a href="https://github.com/Mintwyz/OpenRSE">在 GitHub 查看项目 ↗</a>
+      </div>
+    </footer>
+  </body>
+</html>
