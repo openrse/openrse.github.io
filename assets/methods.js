@@ -7,7 +7,7 @@
     task_diagnostics:'任务诊断', historical_experience:'历史经验',
     evidence_reasoning:'证据推理', explicit_search:'显式搜索', learned_generation:'学习式生成',
     model_estimate:'模型估计', probe_screening:'短测筛选',
-    feature_plan:'特征计划', model_plan:'模型计划', training_plan:'训练计划',
+    feature_plan:'特征计划', model_plan:'模型计划', training_plan:'训练计划', decoding_plan:'解码计划',
     intent_verification:'意图验证', mechanism_verification:'机制验证', fixed_protocol:'固定协议评测',
     effect_analysis:'效果分析', segment_diagnostics:'分群诊断', hypothesis_analysis:'假设分析',
     result_feedback:'结果反馈', process_feedback:'过程反馈', facts_only:'仅记录事实',
@@ -30,6 +30,13 @@
     'Try Before You Evolve':'Try Before You Evolve: Ranking-Scored Trials for Recursive Self-Improvement of Recommender Systems',
     VirtualMLE:'VirtualMLE: A Virtual ML Engineer that Optimizes Sequential Recommenders'
   };
+  function label(method,en) {
+    if(en)return method.name;
+    if(method.value==='default'){
+      return {'Codebase & Feasibility Analyzer':'代码与可行性分析','Standard Implementation':'标准实现','Standard Training':'标准训练'}[method.name]||method.name;
+    }
+    return zhNames[method.value]||method.name;
+  }
   const examples = {feature_plan:['IntSR'], model_plan:['HSTU'], training_plan:['WuKong','RankMixer','OneTrans']};
   const state = {stage:-1, step:0, paper:'', query:'', selected:'evidence_reasoning'};
   const normalize = text => text.normalize('NFKC').toLowerCase().replace(/[\s_.\-–—/:]+/g, '');
@@ -41,7 +48,7 @@
     const get = sel => root.querySelector(sel);
     const phaseNames = phases();
     const stepLabel = s => en ? s.en : s.title;
-    const methodLabel = m => en ? m.name : zhNames[m.value] || m.name;
+    const methodLabel = m => label(m,en);
     const methods = steps.flatMap(s => s.methods.map((m,index) => ({
       s, m, index, stage:phase(s.id),
       search:[m.name, m.value, zhNames[m.value] || '', s.key, s.title, s.en, two(s.id),
@@ -159,7 +166,7 @@
       paperTitle.hidden = !state.paper;
       paperTitle.textContent = paperTitles[state.paper] || state.paper;
       visible = results.filter(r => (state.stage<0 || r.stage===state.stage) && (!state.step || r.s.id===state.step));
-      get('#mb-count').textContent = tr('显示 '+visible.length+' / '+total+' 种方法', 'Showing '+visible.length+' of '+total+' methods');
+      get('#mb-count').textContent = tr('内置方法 · '+visible.length+' / '+total, 'Built-in methods · '+visible.length+' / '+total);
       get('.mb-split').hidden = !visible.length;
       const empty = get('#mb-empty');
       empty.hidden = !!visible.length;
@@ -167,7 +174,7 @@
         list.replaceChildren(); detail.replaceChildren();
         const shared = state.step===6 || /^(?:step)?0?6$/i.test(normalize(state.query));
         empty.innerHTML = `<p>${shared?
-          tr('第 06 步是所有任务共用的仓库分析，不计入 28 种研究方法。','Step 06 is a shared repository analysis step, excluded from the 28 research methods.'):
+          tr('所有任务共用仓库分析步骤，无需单独选择方法。','All tasks share the repository analysis step. It requires no method selection.'):
           tr('没有符合条件的方法。试试其他关键词，或清除筛选。','No methods match. Try a different term or reset the filters.')}</p>
           ${shared && openStep?`<button type="button" class="plain" id="mb-shared">${icon('branch')}${tr('查看第 06 步','View step 06')}</button>`:''}
           <button type="button" class="plain" id="mb-show-all">${tr('显示全部方法','Show all methods')}${icon('right')}</button>`;
@@ -231,5 +238,5 @@
     };
     update();
   }
-  window.RSEMethods = {render};
+  window.RSEMethods = {render,label};
 })();

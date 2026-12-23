@@ -43,7 +43,7 @@ html:has(#reader[open]){overflow:hidden}
 #reader-sheet.zoomed img{width:1040px;max-width:none;max-height:none;cursor:zoom-out;margin:auto}
 @media(max-width:1000px){
  .pub-article{padding:24px}
- .pub-cover{padding-inline:11%}
+ .pub-cover{padding-inline:14%}
  #pub-bib{font-size:12px}
 }
 @media(max-width:760px){
@@ -58,7 +58,8 @@ html:has(#reader[open]){overflow:hidden}
  .pub-intro{font-size:13.5px}
  .pub-citation{margin-top:18px;padding:10px 12px 14px}
  #pub-bib{font-size:11.5px}
- #reader-sub{display:none}
+ #reader-sub{display:block;margin:3px 0 0;font-size:12px}
+ #reader[open]{grid-template-rows:66px minmax(0,1fr) 51px}
  .reader-top,.reader-foot{gap:12px;padding:0 12px}
  .reader-top .plain{gap:5px}
  .reader-top h3{font-size:14px}
@@ -70,7 +71,7 @@ html:has(#reader[open]){overflow:hidden}
 @media(max-width:520px){
  .pub-links .plain{margin:2px 0;padding:5px 0}
  .pub-stack{max-width:109px}
- #reader[open]{grid-template-rows:49px minmax(0,1fr) 49px}
+ #reader[open]{grid-template-rows:68px minmax(0,1fr) 49px}
 }
 @media(max-width:380px){
  .pub-article{padding:17px 12px}

@@ -1,12 +1,10 @@
-/* Two independent outcomes from one trial. Scores come from the validation
-   table. The diagram illustrates the promotion rule and HSTU memory path. */
+/* Model selection and updates to the research harness use feedback from the same experiments. */
 (() => {
   'use strict';
   const $=id=>document.getElementById(id);
   const compact=matchMedia('(max-width: 700px)');
-  const hstu=window.RSEBenchData.tasks.find(t=>t.id==='hstu');
   const board=$('evo-board');
-  let ui, round=2, node=-1, inView=!('IntersectionObserver' in window);
+  let ui, node=-1, inView=!('IntersectionObserver' in window);
   let enabled=!matchMedia('(prefers-reduced-motion: reduce)').matches;
   const centers=['#268269','#d45920'];
 
@@ -58,39 +56,34 @@
       <path fill="#ffbd76" d="M88 1q0 11 11 12-11 1-11 12-1-11-11-12Q87 12 88 1Z"/></g>`;
     return `<svg class="evo-symbol" viewBox="0 0 112 80" fill="none" aria-hidden="true" stroke-width="1.35" stroke-linejoin="round">${k?memory:model}</svg>`;
   }
+  // Each stop links to a workflow step, using the method in the current task.
   function stops(){
     const {tr}=ui;
     return [
-      [1,5,'compass',tr('提出方案','Propose'),tr('先确定本轮基线和可改动范围，再检索证据、筛选提案，写下实验计划和通过标准。','Start from the current parent, retrieve evidence and choose a proposal. Fix the budget and checks before editing.')],
-      [6,8,'code',tr('实现与训练','Build & train'),tr('在独立工作区修改并训练 HSTU，分别检查代码意图和运行机制。两类检查结果会单独保存。','Edit and train HSTU in an isolated workspace. Save the code-intent and runtime-mechanism checks as separate observations.')],
-      [9,10,'chart',tr('评测与分析','Evaluate'),tr('用固定协议给候选打分，再分析差异。满足任务条件且得分增幅超过晋级门槛时，系统才会更换基线。','Score under a fixed protocol and analyze the difference. Only an eligible candidate that clears the promotion margin can replace the parent.')],
-      [11,11,'db',tr('选取证据','Collect'),tr('选取验证得分、检查记录和执行过程中的关键事件。检查脚本出错与算法假设失败会分开记录。','Collect scores, check results and execution events. A checker error is recorded separately from evidence against the hypothesis.')],
-      [12,12,'spark',tr('提炼经验','Distill'),tr('HSTU 使用反思总结，结合得分和执行证据，说明哪些经验可能适用于下一轮。','HSTU uses Reflective Summary to interpret the score and execution evidence and suggest what to try next.')],
-      [13,13,'loop',tr('更新记忆','Remember'),tr('把有来源的经验写入带版本的上下文记忆。下一轮可检索这些经验，13 步研究顺序保持不变。','Publish traceable experience to versioned context memory. The next round can retrieve it while keeping all 13 steps in order.')]
+      [3,'compass',tr('提出方案','Propose'),tr('Agent 结合研究目标和 Harness 中积累的经验，提出可以通过实验检验的模型改进方案。','The agent draws on the research goal and the harness’s memory to propose a testable change to the model.')],
+      [7,'code',tr('执行实验','Run trial'),tr('按计划实现改动并运行实验，检查实际行为是否符合预期。','Implement the proposed change, run the experiment and check that it works as intended.')],
+      [10,'chart',tr('评测与分析','Evaluate'),tr('在相同条件下比较候选方案与当前基线。只有正式验证指标的提升超过预设阈值，候选方案才会成为下一轮基线。','Compare the candidate with the current baseline under the same conditions. It becomes the next baseline only if the gain on the formal validation metric exceeds the required margin.')],
+      [11,'db',tr('收集反馈','Collect'),tr('从评测结果和执行记录中选出有助于判断方案是否有效的证据。','Select evidence from evaluations and run logs to determine whether the idea worked.')],
+      [12,'spark',tr('提炼经验','Distill'),tr('分析哪些改动带来了提升，哪些尝试没有奏效，提炼可复用的经验。','Identify what helped, what failed and which lessons could apply to future experiments.')],
+      [13,'loop',tr('调整策略','Adapt'),tr('即使沿用当前模型，Agent 也能在固定的工作流中更新 Harness 的记忆、研究规则或筛选策略，指导下一轮实验。','Even when the model stays the same, the agent can update the harness’s memory, research rules or selection policy within the fixed workflow. These updates guide the next experiment.')]
     ];
   }
   function update(){
-    const {tr,two,icon,openStep,openResults}=ui;
-    const first=round===1, rows=stops(), info=$('evo-detail');
-    const before=hstu.values[round-1].toFixed(4), candidate=hstu.values[round].toFixed(4);
-    board.querySelectorAll('[data-round]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.round===round));
-    board.querySelectorAll('[data-orbit]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.orbit===node));
-    $('evo-parent').textContent=first?tr('换用本轮候选','Promote candidate'):tr('保留第一轮模型','Keep round 1 model');
-    $('evo-memory').textContent=first?tr('记录提升经验','Learn from the gain'):tr('记录回落经验','Learn from the drop');
-    if(node>=0){
-      const [a,b,,title,desc]=rows[node];
-      info.innerHTML=`<div class="evo-about"><small>STEP${a===b?'':'S'} ${two(a)}${a===b?'':'–'+two(b)}</small><strong>${title}</strong></div>
-        <p>${desc}</p><div class="evo-ctas"><button id="evo-step" class="plain">${tr('查看步骤','View step')} ${two(a)}${icon('right')}</button>
-        <button class="plain" id="evo-back">${tr('返回轮次对比','Back to scores')}</button></div>`;
-      $('evo-step').onclick=()=>openStep(a,node===4?1:0);
-      $('evo-back').onclick=()=>{node=-1;update();board.querySelector('[data-round][aria-pressed=true]').focus({preventScroll:true})};
-    }else{
-      const desc=first?tr('第一轮候选超过初始基线，可以作为下一轮的起点。Agent 同时把实验反馈写入研究记忆。','The first candidate beats the initial baseline and can become the new parent. The agent also records what it learned.'):
-         tr('第二轮得分低于第一轮。保留第一轮模型的同时，Agent 仍可将这次回落写入研究记忆。','The second score falls below the first. The agent can keep the first model and still learn from the second trial.');
-      info.innerHTML=`<div class="evo-about"><small>${tr('本轮基线 → 候选','Parent → candidate')} · NDCG@10</small><strong>${before} ${icon('right')} <span class="${first?'rise':'fall'}">${candidate}</span></strong></div>
-        <p>${desc}</p><button class="plain" id="evo-results">${tr('查看实验结果','See results')}${icon('right')}</button>`;
-      $('evo-results').onclick=()=>openResults('hstu');
-    }
+    const {tr,icon,openStep}=ui, info=$('evo-detail');
+    const buttons=board.querySelectorAll('[data-orbit]');
+    buttons.forEach((button,i)=>button.setAttribute('aria-expanded',String(i===node)));
+    if(node<0){info.replaceChildren();return}
+    const [step,,title,description]=stops()[node];
+    info.innerHTML=`<strong>${title}</strong><p>${description}</p>
+      <button id="evo-step" class="plain">${tr('查看工作流','View in workflow')}${icon('right')}</button>
+      <button id="evo-close" aria-label="${tr('收起说明','Close details')}">${icon('close')}</button>`;
+    $('evo-step').onclick=()=>openStep(step);
+    $('evo-close').onclick=()=>{
+      const button=buttons[node];
+      node=-1;
+      update();
+      button.focus({preventScroll:true});
+    };
   }
   // Use the geometry of the rendered paths on both screen orientations.
   // A paused or background page keeps the same static illustration.
@@ -121,20 +114,25 @@
   function render(ctx){
     ui=ctx;
     const {tr,icon}=ctx;
-    board.innerHTML=`<div class="evo-tools"><span>${icon('db')} HSTU <i>·</i> Amazon Beauty</span>
-        <div role="group" aria-label="${tr('选择实验轮次','Select round')}">
-          <button data-round="1">${tr('第一轮','Round 1')}</button><button data-round="2">${tr('第二轮','Round 2')}</button></div></div>
-      <div class="evo-scene">
+    board.innerHTML=`<div class="evo-scene">
         ${orbit(compact.matches)}
-        <div class="evo-core evo-model">${coreArt(0)}<h3>${tr('推荐模型','Recommender')}</h3><span id="evo-parent"></span></div>
-        <div class="evo-core evo-agent">${coreArt(1)}<h3>${tr('研究方法','Agent methods')}</h3><span id="evo-memory"></span></div>
-        ${stops().map(([a,b,i,label],k)=>`<button class="evo-stop" data-orbit="${k}" aria-controls="evo-detail">${icon(i)}${label}</button>`).join('')}
+        <div class="evo-core evo-model">${coreArt(0)}<h3>${tr('推荐模型','Recommender')}</h3><span>${tr('验证改动，择优保留','Test model changes')}</span></div>
+        <div class="evo-core evo-agent">${coreArt(1)}<h3>Harness</h3><span>${tr('积累经验，调整策略','Refine strategies')}</span></div>
+        ${stops().map(([,i,label],k)=>`<button class="evo-stop" data-orbit="${k}" aria-controls="evo-detail">${icon(i)}${label}</button>`).join('')}
       </div>
       <div id="evo-detail" aria-live="polite"></div>`;
     board.onclick=e=>{
-      const r=e.target.closest('[data-round]'), b=e.target.closest('[data-orbit]');
-      if(r){round=+r.dataset.round;node=-1;update()}
-      if(b){node=node===+b.dataset.orbit?-1:+b.dataset.orbit;update()}
+      const button=e.target.closest('[data-orbit]');
+      if(!button)return;
+      const next=Number(button.dataset.orbit);
+      node=node===next?-1:next;
+      update();
+      if(node>=0 && $('evo-detail').getBoundingClientRect().bottom>innerHeight){
+        $('evo-detail').scrollIntoView({block:'nearest',behavior:ui.motion.matches?'instant':'smooth'});
+      }
+    };
+    board.onkeydown=e=>{
+      if(e.key==='Escape' && node>=0)$('evo-close').click();
     };
     $('evo-motion').onclick=()=>{enabled=!enabled;sync()};
     paths=Array.from(board.querySelectorAll('.evo-guide'),path=>({

@@ -29,7 +29,7 @@
       (needsDocker?'\ndocker build -t openrse-research:cu128 docker/research':'');
     const run=cfg.plan.replace(/ --plan$/,'')+(needsDocker?' --executor docker':'');
     const setup=[tr('安装 OpenRSE','Install OpenRSE'),
-      tr('用 Python 3.10 或更高版本和 Git 安装核心包。已有仓库时，在根目录从创建虚拟环境开始。','Use Git and Python 3.10 or newer. If you already have the repository, start with the virtual environment command in its root.'),
+      tr('需要 Git 和 Python 3.10 或更高版本。已有仓库时，直接在仓库根目录从第 3 行开始。','Use Git and Python 3.10 or later. If you already have the repository, start at line 3 in its root directory.'),
       [[header,install]]];
     if(builtIn)return [
       setup,
@@ -45,28 +45,36 @@
        (needsDocker?tr('本任务在原生 Windows 上需支持 GPU 的 Linux Docker。',' This task requires a GPU-capable Linux Docker engine on native Windows.'):''),
        [[tr('安装依赖','Dependencies'),prepare],[tr('运行命令','Run command'),run]]]
     ];
+    const registration=[
+      tr('解压示例 ZIP，在同一虚拟环境中进入 openrse-starter 目录，运行下方命令安装任务适配器。','Unzip the starter. In the same virtual environment, open the openrse-starter directory and install the adapter.'),
+      tr('入口 myrec 指向 myrec.py 中的 MyAdapter 类。更改入口后，请重新安装示例。','The myrec entry points to MyAdapter in myrec.py. Reinstall the starter if you change the entry.'),
+      tr('adapter 与注册名 myrec 一致。任务从 algorithm 目录读取算法，以 hit_at_1 评分。','The adapter name matches the myrec entry. The task reads the algorithm from the algorithm folder and scores hit_at_1.'),
+      tr('MyAdapter 运行 recommend.py 生成预测，再将预测与固定目标比较。修改适配器后请重新安装。','MyAdapter runs recommend.py and compares the predictions with fixed targets. Reinstall after changing the adapter.')
+    ];
     return [
       setup,
       [tr('注册自定义任务','Register the task'),
-       tr('解压示例，在同一个虚拟环境中进入 openrse-starter 目录并安装。入口 myrec 对应 MyAdapter。可切换文件查看注册、配置和完整评分代码。','Unzip the example. In the same environment, enter openrse-starter and install the plugin. The myrec entry loads MyAdapter. Inspect its registration, settings and evaluator below.'),
+       registration[file],
        [[header,'python -m pip install --no-deps .'],...['pyproject.toml','task.yaml','myrec.py'].map(n=>[n,files.code[n]])]],
       [tr('替换推荐算法','Change the algorithm'),
-       tr('切换下方规则，观察预测和代码的变化。示例包默认推荐最常出现的商品。要在本地试另一种规则，请将代码保存到 algorithm/recommend.py。','Switch rules below to update the code and predictions. The ZIP starts with the most frequent item. To try the other rule locally, save this code to algorithm/recommend.py.'),
+       tr('切换规则可预览预测和代码。示例 ZIP 始终使用「最常出现」，请将所选规则的代码保存到 algorithm/recommend.py。','Switch rules to preview the predictions and code. The ZIP always uses Most frequent. Save the selected code to algorithm/recommend.py.'),
        [['algorithm/recommend.py',model()]]],
       [tr('预览与评分','Preview and score'),
-       tr('在示例目录依次运行两条命令。第一条预览 13 步，第二条在 CPU 上运行算法并计算 Hit@1。检查 runs/ 下的 final/metrics.json。','Run both commands from the starter directory. Preview 13 steps, then score the CPU baseline. Find final/metrics.json under the new run in runs/.'),
+       (recent?tr('ZIP 默认使用「最常出现」，请先用「最近出现」的代码替换 algorithm/recommend.py。','The ZIP uses Most frequent. Replace algorithm/recommend.py with the Most recent code first. '):'')+
+       tr('在示例目录预览实验计划，再用 CPU 运行基线评测。将本次运行的 final/metrics.json 与下方预期结果对照。','In the starter directory, preview the plan, then evaluate the baseline on the CPU. Compare final/metrics.json in the new run with the expected result below.'),
        [[header,'openrse run --config task.yaml --plan\nopenrse baseline --config task.yaml']]]
     ];
   }
-  function example(){
+  function example(editing){
     const {tr,icon}=ui, predictions=forecast();
     const hits=predictions.filter((p,i)=>p===truth[i]).length;
+    const rules=[tr('最常出现','Most frequent'),tr('最近出现','Most recent')];
     return `<div class="gs-example">
-      <div class="gs-example-controls"><h3>${tr('试一试推荐规则','Try a ranking rule')}</h3>
-       <div class="gs-toggle" role="group" aria-label="${tr('推荐规则','Ranking rule')}">
-        ${[tr('最常出现','Most frequent'),tr('最近出现','Most recent')].map((s,i)=>`<button data-rule="${i}" aria-pressed="${+recent===i}">${s}</button>`).join('')}
-       </div>
-       <p>${tr('三条合成样本，仅演示评分流程。','Three synthetic examples to check the scoring pipeline.')}</p>
+      <div class="gs-example-controls">
+       ${editing?`<div class="gs-toggle" role="group" aria-label="${tr('推荐规则','Ranking rule')}">
+        ${rules.map((s,i)=>`<button data-rule="${i}" aria-pressed="${+recent===i}">${s}</button>`).join('')}
+       </div>`:`<strong>${tr('当前规则','Selected rule')} · ${rules[+recent]}</strong>`}
+       <p>${tr('三条合成样本','Three synthetic examples')}</p>
       </div>
       <div class="gs-predictions">
        <div class="gs-record gs-legend"><span>${tr('交互历史','History')}</span><span>${tr('推荐','Pick')}</span><span>${tr('目标','Target')}</span><span>${tr('命中','Hit')}</span></div>
@@ -74,7 +82,7 @@
         <span>${histories[i].map(x=>`<i class="gs-i${x}">${x}</i>`).join('')}</span><span>${p}</span><span>${truth[i]}</span>
         <span class="${p===truth[i]?'gs-hit':'gs-miss'}" role="img" aria-label="${p===truth[i]?tr('命中','Hit'):tr('未命中','Miss')}">${icon(p===truth[i]?'check':'close')}</span></div>`).join('')}
       </div>
-      <div class="gs-score" aria-live="polite"><small>Hit@1</small><strong>${(hits/3).toFixed(4)}</strong><span>${hits} / 3 ${tr('命中','hits')}</span></div>
+      <div class="gs-score" aria-live="polite"><small>${editing?'Hit@1':tr('预期 Hit@1','Expected Hit@1')}</small><strong>${(hits/truth.length).toFixed(4)}</strong><span>${hits} / ${truth.length} ${tr('命中','hits')}</span></div>
     </div>`;
   }
   function paint(code){
@@ -86,7 +94,8 @@
         if(j%2===0)return safe;
         return p[0]==='#'?'<i>'+safe+'</i>':/^["']/.test(p)?'<em>'+safe+'</em>':'<b>'+safe+'</b>';
       }).join('');
-      return `<span class="gs-loc${line.startsWith('predictions =')?' gs-picked':''}"><span aria-hidden="true">${i+1}</span><span>${body}</span></span>`;
+      const marked=/^(predictions =|myrec =|class MyAdapter:|  adapter: myrec|  metric: hit_at_1)/.test(line);
+      return `<span class="gs-loc${marked?' gs-picked':''}"><span aria-hidden="true">${i+1}</span><span>${body}</span></span>`;
     }).join('');
   }
   function draw(focus){
@@ -99,7 +108,7 @@
     root.innerHTML=`<div class="gs-head">
       <div class="gs-paths" role="group" aria-label="${tr('接入方式','Choose a guide')}">
         <button data-gs-path="0" aria-pressed="${!builtIn}">${icon('code')}${tr('自定义任务','Custom task')}</button>
-        <button data-gs-path="1" aria-pressed="${builtIn}">${icon('sliders')}${tr('内置任务','Built-in')} <span>${cfg.name}</span></button>
+        <button data-gs-path="1" aria-pressed="${builtIn}">${icon('sliders')}${tr('内置任务','Built-in')}${builtIn?'<span>'+cfg.name+'</span>':''}</button>
       </div>${action}</div>
       <div class="gs-panel">
         <div class="gs-aside">
@@ -107,13 +116,14 @@
             ${list.map(([label],i)=>`<button data-gs-step="${i}" aria-pressed="${step===i}"><span>${two(i+1)}</span>${label}${icon('chev')}</button>`).join('')}
           </div>
           ${builtIn?`<button id="gs-edit" class="plain">${icon('sliders')}${tr('返回配置器','Edit in playground')}${icon('right')}</button>`:
-          `<div class="gs-resource">${icon('check')}${tr('仅需 CPU，无需 API 密钥','CPU only · No API key')}</div>`}
+          `<div class="gs-resource">${icon('check')}${tr('示例仅需 CPU，无需 API 密钥','CPU demo · No API key')}</div>`}
         </div>
         <div class="gs-detail">
           <h3>${title}</h3>
           <p>${help}</p>
           ${step===0?`<div class="gs-toggle" role="group" aria-label="${tr('选择终端','Shell')}">
             <button data-gs-os="0" aria-pressed="${!windows}">macOS / Linux</button><button data-gs-os="1" aria-pressed="${windows}">Windows</button></div>`:''}
+          ${!builtIn&&step===2?example(true):''}
           <div class="gs-terminal">
             <div class="gs-toolbar">${icon(shell?'terminal':'file')}
               ${snippets.length>1?`<div class="gs-files">${tabs}</div>`:`<span>${name}</span>`}
@@ -121,15 +131,15 @@
             </div>
             <pre id="gs-code" tabindex="0" aria-label="${name}">${paint(code)}</pre>
           </div>
+          ${!builtIn&&step===3?example(false):''}
           <div class="gs-foot">
             ${builtIn&&step===3?`<a href="https://github.com/openrse/OpenRSE#readme" target="_blank" rel="noopener noreferrer">${tr('查看环境与费用说明','Check setup and budgets')}${icon('external')}</a>`:
               !builtIn&&step===3?`<span>${tr('预期停止原因','Expected stop reason')} · <code>baseline_only</code></span>`:
-              !builtIn&&step===2?`<button class="plain" id="gs-save">${icon('download')}recommend.py</button>`:
-              !builtIn&&step===1&&file===3?`<span>${tr('改动适配器后需重新安装','Reinstall after editing the adapter')}</span>`:'<span></span>'}
+              !builtIn&&step===2?`<button class="plain" id="gs-save">${icon('download')}${tr('下载','Download')} recommend.py</button>`:'<span></span>'}
             <button id="gs-next" class="plain">${step===3?icon('restart')+tr('从头查看','Start over'):tr('下一步','Next step')+icon('right')}</button>
           </div>
         </div>
-      </div>${builtIn?'':example()}`;
+      </div>`;
     if(builtIn){
       q('#gs-yaml').onclick=()=>document.getElementById('download').click();
       q('#gs-edit').onclick=()=>ui.reveal(document.getElementById('playground'));
@@ -150,20 +160,24 @@
     else if(d.gsStep){step=+d.gsStep;file=0}
     else if(d.gsFile)file=+d.gsFile;
     else if(d.gsOs)windows=!!+d.gsOs;
-    else if(d.rule){recent=!!+d.rule;step=2;file=0}
+    else if(d.rule!=null && !builtIn && step===2)recent=!!+d.rule;
     else if(button.id==='gs-next'){step=(step+1)%4;file=0}
     else return;
     const attr=button.getAttributeNames().find(n=>n.startsWith('data-'));
     draw(attr?'['+attr+'="'+button.getAttribute(attr)+'"]':'#gs-next');
-    if(d.rule!=null && innerWidth<=760)ui.reveal(q('.gs-terminal'));
     if(button.id==='gs-next' && q('.gs-detail').getBoundingClientRect().top<65)ui.reveal(q('.gs-detail'));
   };
-  document.getElementById('to-guide').onclick=()=>{
-    builtIn=true;step=1;file=0;draw('[data-gs-step="1"]');
+  function openGuide(useTemplate){
+    builtIn=useTemplate;
+    step=builtIn?1:0;
+    file=0;
+    draw('[data-gs-step="'+step+'"]');
     ui.reveal(document.getElementById('guide'));
-  };
+  }
+  document.getElementById('to-guide').onclick=()=>openGuide(true);
+  document.getElementById('to-custom-guide').onclick=()=>openGuide(false);
   window.RSEGuide={
     render(ctx){ui=ctx;draw()},
-    sync(){if(!ui)return;if(builtIn)draw();else q('[data-gs-path="1"] span').textContent=ui.config().name}
+    sync(){if(ui&&builtIn)draw()}
   };
 })();

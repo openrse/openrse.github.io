@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#fbf9f5">
-  <meta name="description" content="OpenRSE 是构建、组合和评测推荐系统工程智能体的开源框架。探索双循环、13 个步骤与 28 种方法，导出配置并查看 6 个任务的公开验证结果。">
+  <meta name="description" content="OpenRSE 是构建和评测推荐系统研究智能体的开源框架。接入自己的推荐算法，组合或扩展研究方法，用实验反馈持续改进模型与策略。">
   <link rel="canonical" href="https://openrse.github.io/">
   <link rel="icon" href="assets/logo/openrse_fox.svg" type="image/svg+xml">
   <title>OpenRSE · 推荐系统研究智能体</title>
@@ -13,7 +13,6 @@
   <link rel="stylesheet" href="assets/evolution.css">
   <link rel="stylesheet" href="assets/methods.css">
   <link rel="stylesheet" href="assets/benchmark.css">
-  <link rel="stylesheet" href="assets/why.css">
   <link rel="stylesheet" href="assets/guide.css">
   <link rel="stylesheet" href="assets/publication.css">
 </head>
@@ -22,15 +21,10 @@
     <div class="wrap bar">
       <a href="#top" class="home" aria-label="OpenRSE"><img src="assets/logo/openrse_fox.svg" alt="">OpenRSE</a>
       <nav id="nav">
-        <a href="#replay" data-en="Replay">回放</a>
-        <a href="#why" data-en="Why">设计动机</a>
-        <a href="#evolution" data-en="Dual loop">双循环</a>
+        <a href="#top" data-en="Overview">概览</a>
         <a href="#workflow" data-en="Workflow">工作流</a>
-        <a href="#methods" data-en="Methods">方法库</a>
-        <a href="#playground" data-en="Playground">配置</a>
         <a href="#benchmark" data-en="Results">实验结果</a>
-        <a href="#guide" data-en="Quickstart">接入指南</a>
-        <a href="#publication" data-en="Paper">论文</a>
+        <a href="#guide" data-en="Quickstart">快速上手</a>
       </nav>
       <div class="head-actions">
         <button id="language" class="plain"></button>
@@ -48,9 +42,9 @@
           <img src="assets/logo/openrse_wordmark_brown.svg" alt="">
         </div>
         <h1 id="tagline" data-en="Build agents that improve recommenders">接入你的推荐算法，进化交给 Agent</h1>
-        <p data-en="Build and compare research agents across 6 tasks, 13 steps and 28 methods.">组合 28 种研究方法，在 6 个推荐任务上按统一协议比较智能体。</p>
+        <p data-en="OpenRSE makes it easier to build your own RSE-Agent.">让你更轻松地构建自己的 RSE-Agent。</p>
         <div class="hero-links">
-          <button type="button" id="hero-paper" class="pill hot" aria-haspopup="dialog" aria-controls="reader"><span data-icon="file"></span>Read the paper<span data-icon="external"></span></button>
+          <button type="button" id="hero-paper" class="pill hot" aria-haspopup="dialog" aria-controls="reader"><span data-icon="file"></span><span data-en="Paper preview">预览手稿</span><span data-icon="external"></span></button>
           <a class="pill night" href="https://github.com/openrse/OpenRSE" target="_blank" rel="noopener noreferrer"><span data-icon="github"></span>GitHub</a>
           <a class="pill hero-hf" href="https://huggingface.co/datasets/Ray0311/AutoRSE" target="_blank" rel="noopener noreferrer" title="AutoRSE · Ray0311/AutoRSE"><span aria-hidden="true">🤗</span>Hugging Face</a>
         </div>
@@ -59,15 +53,13 @@
     <div class="wrap">
       <section id="replay" class="console" aria-labelledby="replayTitle">
         <div class="console-head">
-          <h2 id="replayTitle"><span data-icon="activity"></span><span data-en="Research replay">研究回放</span></h2>
-          <div class="divider"></div>
-          <span class="dataset">HSTU <b>·</b> Amazon Beauty</span>
+          <h2 id="replayTitle"><span data-icon="activity"></span><span data-en="Experiment demo">实验演示</span></h2>
           <button id="report" class="plain"><span data-icon="chart"></span><span data-en="Paper results">论文数据</span><span data-icon="external"></span></button>
         </div>
         <div class="player">
           <div id="stages"></div>
           <div id="display">
-            <div class="scene-meta"><button id="range-label" aria-controls="workflow"></button><span class="demo" data-en="Illustrative example">流程示例</span></div>
+            <div class="scene-meta"><button id="range-label" aria-controls="workflow"></button><span class="demo" data-en="Simulation">模拟示例</span></div>
             <div id="frame"></div>
           </div>
         </div>
@@ -81,80 +73,13 @@
           <button id="replay-again" data-icon="restart"></button>
         </div>
       </section>
-      <p class="caption" data-en="Simulated walkthrough using the HSTU task template. Open Paper results for measurements from the manuscript.">基于 HSTU 任务模板的演示。示例中的改动和曲线仅用于解释流程，实测结果见「论文数据」。</p>
 
-      <section id="why" class="chapter" aria-labelledby="why-title">
-        <div class="section-heading">
-          <div>
-            <span class="kicker">Why OpenRSE?</span>
-            <h2 id="why-title" data-en="Why are RSE-Agent studies hard to reproduce and compare?">推荐系统 Agent 的实验为什么难以复现和比较？</h2>
-          </div>
-        </div>
-        <div class="why-reasons">
-          <div>
-            <svg class="why-sketch" viewBox="0 0 164 60" aria-hidden="true">
-              <g class="why-before">
-                <rect x="2" y="10" width="49" height="37" rx="5"/>
-                <path d="M2 20h49M9 15h1m4 0h1M11 28h13m-13 6h19m-19 6h8"/>
-                <path d="M40 37v-5a6 6 0 0 1 12 0v5"/>
-                <rect x="36" y="36" width="20" height="16" rx="3" fill="#eee8e1"/>
-                <path d="M46 43v3"/>
-              </g>
-              <path class="why-arrow" d="M69 30h22m-6-6 6 6-6 6"/>
-              <rect x="105" y="10" width="49" height="37" rx="5" fill="#fff"/>
-              <path fill="#dceaff" d="M105 20v-5q0-5 5-5h39q5 0 5 5v5Z"/>
-              <path d="M112 15h1m4 0h1m1 13-5 5 5 5m12-10 5 5-5 5m-4-12-4 14"/>
-              <path d="M146 36v-5a6 6 0 0 1 12 0"/>
-              <rect x="142" y="36" width="20" height="16" rx="3" fill="#cbdfff"/>
-              <path d="M152 43v3"/>
-            </svg>
-            <h3 data-en="Closed-source agents">工业系统往往不开源</h3>
-            <p data-en="OpenRSE publishes agent code and task configurations so teams can rerun experiments from the same baseline.">OpenRSE 公开 Agent 源码和任务配置，其他团队也能从同一基线重跑实验。</p>
-          </div>
-          <div>
-            <svg class="why-sketch why-modules" viewBox="0 0 164 60" aria-hidden="true">
-              <g class="why-before">
-                <rect x="2" y="14" width="53" height="32" rx="5" fill="#f2ede7"/>
-                <path d="M2 23h53M9 18.5h1m4 0h1M16 34h25"/>
-                <path fill="#fff" d="M9 30h8v8H9zM24.5 30h8v8h-8zM40 30h8v8h-8z"/>
-              </g>
-              <path class="why-arrow" d="M69 30h22m-6-6 6 6-6 6"/>
-              <path d="M115 37h37"/>
-              <rect x="104" y="29" width="16" height="16" rx="3" fill="white"/>
-              <rect x="146" y="29" width="16" height="16" rx="3" fill="white"/>
-              <rect x="125" y="29" width="16" height="16" rx="3" fill="#fff8ef" stroke-dasharray="3 3"/>
-              <rect x="125" y="4" width="16" height="16" rx="3" fill="#ffc79d"/>
-              <path d="M133 20v5m-3-3 3 3 3-3m-9 28h12"/>
-            </svg>
-            <h3 data-en="Tightly coupled strategies">研究策略与流程绑定</h3>
-            <p data-en="The 13-step workflow includes 28 methods. You can swap methods at one step or combine them at supported steps.">13 步工作流内置 28 种方法，可单独替换，也可在指定步骤组合使用。</p>
-          </div>
-          <div>
-            <svg class="why-sketch why-protocols" viewBox="0 0 164 60" aria-hidden="true">
-              <g class="why-before">
-                <path d="M2 24h22M2 12v12m31 19h23m-23-17v17"/>
-                <path d="m6 19 5-5 4 2 7-8M38 38v-5m6 5V25m6 13v-8" stroke-width="2.2"/>
-                <path d="M17 46 39 12" stroke-dasharray="3 4"/>
-              </g>
-              <path class="why-arrow" d="M69 30h22m-6-6 6 6-6 6"/>
-              <path d="M106 10v37h51m-45-29h42m-42 11h42" stroke-dasharray="2 4" opacity=".55"/>
-              <path d="M106 10v37h51"/>
-              <path d="M114 47V30h8v17m6 0V16h8v31m6 0V24h8v23" fill="#bfe5d6"/>
-              <circle cx="151" cy="41" r="11" fill="#e8f8ef"/>
-              <path d="m146 41 3.5 3.5 6-7"/>
-            </svg>
-            <h3 data-en="Inconsistent evaluations">任务和指标各不相同</h3>
-            <p data-en="OpenRSE fixes the validation split and scoring rules for each of AutoRSE’s six public tasks.">沿用 AutoRSE 的 6 个公开任务，固定每个任务的验证集划分和评分规则。</p>
-          </div>
-        </div>
-        <div id="why-demo" role="group" aria-labelledby="why-example-title"></div>
-      </section>
       <section id="evolution" class="chapter" aria-labelledby="evoTitle">
         <div class="section-heading">
           <div>
-            <span class="kicker">Dual-loop evolution</span>
-            <h2 id="evoTitle" data-en="What carries over to the next round?">一轮实验，两条进化路径</h2>
-            <p data-en="A higher validation score can change the baseline. Even a setback can guide the agent’s next proposal.">验证得分决定下一轮从哪个模型出发。即使候选模型表现回落，Agent 也能从实验中学习。</p>
+            <span class="kicker" data-en="Co-Evolution">Model–Harness Co-Evolution</span>
+            <h2 id="evoTitle" data-en="How the model and harness evolve together">推荐模型与 Harness 共同进化</h2>
+            <p data-en="The harness guides the agent as it proposes and tests changes to the recommender. The agent uses the results to update the harness’s memory and research strategies.">Harness 引导 Agent 提出并验证模型改进方案。Agent 再根据实验反馈更新 Harness 中的记忆和研究策略。</p>
           </div>
           <button id="evo-motion" class="pill"></button>
         </div>
@@ -164,8 +89,8 @@
         <div class="section-heading">
           <div>
             <span class="kicker">Interactive framework</span>
-            <h2 id="flowTitle" data-en="One research round in 13 steps">一轮研究，13 个步骤</h2>
-            <p data-en="Select a step to inspect its inputs, outputs and methods, or play a complete round.">选择步骤查看输入、输出和对应方法，或播放完整流程，追踪两条反馈路径。</p>
+            <h2 id="flowTitle" data-en="How the agent runs experiments">研究智能体如何开展实验</h2>
+            <p id="flow-intro" data-en="Select a step to see its inputs, outputs and methods. Check marks show which methods are active in your configuration.">选择步骤，查看输入、输出和可用方法。勾号标出当前配置启用的方法。</p>
           </div>
           <div class="flow-controls">
             <button id="flow-reset" class="reset" data-icon="restart" aria-label="Reset"></button>
@@ -183,8 +108,8 @@
         <div class="section-heading">
           <div>
             <span class="kicker">Method explorer</span>
-            <h2 id="methodsTitle" data-en="Explore 28 research methods">探索 28 种研究方法</h2>
-            <p data-en="Search by method, workflow step or paper. Inspect the implementation and try supported options in the playground.">按阶段、步骤或相关论文查找方法，查看配置写法，把可调整的方法带入配置实验。</p>
+            <h2 id="methodsTitle" data-en="Choose methods for your workflow">选择方法，定制工作流</h2>
+            <p data-en="Combine built-in methods to suit your research goals, or register your own strategies in OpenRSE.">按研究目标组合内置方法，或在 OpenRSE 中注册自己的策略。</p>
           </div>
         </div>
         <div id="method-browser"></div>
@@ -193,8 +118,11 @@
         <div class="section-heading">
           <div>
             <span class="kicker">Configuration playground</span>
-            <h2 id="pgTitle" data-en="Build your own agent">配置你的研究智能体</h2>
-            <p data-en="Choose a task and swap methods. Export a complete YAML configuration to run with OpenRSE.">选择任务，替换研究方法，实时生成可下载的 OpenRSE 配置。</p>
+            <h2 id="pgTitle" data-en="Build your own agent">构建你的研究智能体</h2>
+            <p>
+              <span data-en="Start with a built-in task template, choose research strategies for your agent and export the YAML configuration.">从内置任务模板开始，为 Agent 选择研究策略并导出 YAML 配置。</span>
+              <button type="button" class="plain" id="to-custom-guide" aria-controls="guide-panel"><span data-en="Connect your own task">接入自己的任务</span><span data-icon="right"></span></button>
+            </p>
           </div>
           <button id="defaults" class="pill"><span data-icon="restart"></span><span data-en="Reset methods">恢复任务默认值</span></button>
         </div>
@@ -224,8 +152,8 @@
         <div class="section-heading">
           <div>
             <span class="kicker">Interactive benchmark</span>
-            <h2 id="benchTitle" data-en="Two rounds across six tasks">六个任务，两轮公开验证</h2>
-            <p data-en="All six candidates beat their initial baselines in round one. Four did so in round two. Explore scores and resource use.">第一轮，六个任务的候选模型都超过了初始基线。第二轮，四个任务仍高于初始基线。</p>
+            <h2 id="benchTitle" data-en="Experimental results and resource use">实验结果与资源开销</h2>
+            <p data-en="Compare validation scores across rounds for each task in the paper to see which changes were worth keeping.">按任务查看论文中的验证结果，对比各轮表现，判断哪些改动值得保留。</p>
           </div>
           <button id="bench-export" class="pill"><span data-icon="download"></span><span data-en="Download CSV">下载 CSV</span></button>
         </div>
@@ -236,7 +164,7 @@
           <div>
             <span class="kicker">Bring your own recommender</span>
             <h2 id="guide-title" data-en="Connect your recommender">接入你的推荐算法</h2>
-            <p data-en="Run a small CPU example from end to end, or preview a built-in task with your playground settings.">用一个 CPU 小例子走通算法接入和评分，也可以沿用上方的配置，预览内置任务。</p>
+            <p data-en="Use a task adapter to connect your own algorithm, or run a built-in task with the configuration you exported.">通过任务适配器接入自己的算法，或用导出的配置运行内置任务。</p>
           </div>
         </div>
         <div id="guide-panel"></div>
@@ -251,7 +179,7 @@
         <article id="paper-card"></article>
       </section>
     </div>
-    <noscript>请启用 JavaScript 查看回放、工作流和配置器。 Enable JavaScript for the interactive demos.</noscript>
+    <noscript>请启用 JavaScript 查看实验演示、工作流和配置器。 Enable JavaScript for the interactive demos.</noscript>
   </main>
   <footer>
     <div class="wrap bar">
@@ -271,7 +199,6 @@
   <script src="assets/evolution.js"></script>
   <script src="assets/methods.js"></script>
   <script src="assets/benchmark.js"></script>
-  <script src="assets/why.js"></script>
   <script src="assets/starter-data.js"></script>
   <script src="assets/guide.js"></script>
   <script src="assets/publication.js"></script>
