@@ -27,6 +27,11 @@ with TemporaryDirectory(dir=Path(__file__).parent) as tmp:
             assert getattr(cfg.methods,key)==(method if method!='combined' else ['facts_only','reflective_summary','reusable_methods'])
         result=preview_task(cfg)
         assert len(registry.selected(cfg))==len(result['phases'][0]['methods'])==13
+        # Compare all marked methods, including implicit defaults and composite steps.
+        for group in result['phases'][0]['methods']:
+            shown = case['workflow'][group['step']]
+            expected = [entry['method_id'] for entry in group['components']] or [group['method_id']]
+            assert expected == (shown if isinstance(shown, list) else [shown]), (case['id'], group['step'], expected, shown)
         if case['defaults']:
             defaults=preview_task(baseline)
             assert cfg.acceptance==baseline.acceptance and cfg.harnesses==baseline.harnesses

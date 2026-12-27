@@ -1,84 +1,65 @@
+// A three-user example shared by the baseline, ranking, analysis and decision scenes.
+// A rank of 0 means the target is outside the top ten. These are not paper results.
 (() => {
-  let instance = 0;
-  const gain = r => 1 / Math.log2(r + 1);
+  'use strict';
+  const baseline = [5, 2, 0];
+  const gain = r => r >= 1 && r <= 10 ? 1 / Math.log2(r + 1) : 0;
+  const mean = ranks => ranks.reduce((sum,r) => sum + gain(r), 0) / ranks.length;
+  function compare(rank) {
+    const candidate = [rank, ...baseline.slice(1)];
+    const before = mean(baseline), after = mean(candidate);
+    return {baseline, candidate, before, after, delta:after-before};
+  }
 
-  function loss(en) {
-    const gradient = 'rv-loss-' + (++instance);
-    const legend = en ? 'Illustrative curve' : '示意曲线';
-    const endpoint = en ? 'Leveling off' : '趋于平稳';
-    // Deterministic synthetic series. No observed training values are used.
-    const series = Array.from({length: 101}, (_, i) => {
-      const jitter = Math.sin(2.21*i) + 0.72*Math.sin(4.57*i) + 0.48*Math.sin(0.83*i);
-      return 100 - (14 + 81*Math.exp(-i/23) + (0.66 + 3.1*Math.exp(-i/32))*jitter);
-    });
-    const points = series.map((v, i) => i*5 + ',' + v.toFixed(2)).join(' ');
-    const last = series[100].toFixed(2) + '%';
-    const ticks = [0,25,50,75,100].map(n => `
-      <line class="rv-grid" x1="0" x2="100%" y1="${n}%" y2="${n}%"/>
-      <text text-anchor="end" x="-8" y="${n}%" dy="3.6">${((100-n)/100).toFixed(2)}</text>
-      <line class="rv-axis" x1="${n}%" x2="${n}%" y1="100%" y2="104%"/>
-      <text text-anchor="middle" x="${n}%" y="100%" dy="17">${n}</text>`).join('');
-    return `<div class="rv-loss">
-      <svg class="rv-plot" width="100%" height="100%" role="img" aria-label="${en
-        ? 'Illustrative training loss decreases quickly, then levels off over 100 steps.'
-        : '训练损失示意图，100 步内损失先快速下降，再逐渐趋于平稳。'}">
-        <defs>
-          <linearGradient id="${gradient}" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#e57845" stop-opacity=".29"/>
-            <stop offset="1" stop-color="#e57845" stop-opacity=".025"/>
-          </linearGradient>
-        </defs>
-        ${ticks}
-        <line class="rv-axis" x1="0" x2="0" y1="0" y2="100%"/>
-        <line class="rv-axis" x1="0" x2="100%" y1="100%" y2="100%"/>
-        <text class="rv-label" x="-9" y="-10" text-anchor="end">loss</text>
-        <text class="rv-label" x="100%" dx="15" y="100%" dy="17">step</text>
-        <text x="100%" dx="40" y="-9" text-anchor="end">${legend}</text>
-        <svg x="0" y="0" width="100%" height="100%" viewBox="0 0 500 100" preserveAspectRatio="none">
-          <g class="rv-trace">
-            <polygon points="0,100 ${points} 500,100" fill="url(#${gradient})"/>
-            <polyline points="${points}" fill="none" stroke="#d4592b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
-          </g>
+  function checkpoint(en, stack, icon) {
+    return `<div class="rv-check">
+      <div><strong>model.json</strong><code>num_blocks = 3</code></div>
+      <div class="rv-training">
+        <svg viewBox="0 0 132 100" aria-hidden="true">
+          <defs><linearGradient id="chip-top" x2=".25" y2="1"><stop stop-color="#ffddc1"/><stop offset="1" stop-color="#ffa36a"/></linearGradient></defs>
+          <g transform="translate(0 -28)">${stack(3,66)}</g>
         </svg>
-        <g class="rv-end">
-          <line x1="100%" x2="100%" y1="56%" y2="${last}" stroke="#d4592b" stroke-dasharray="2 2"/>
-          <text x="100%" y="49%" dx="12" text-anchor="end">${endpoint}</text>
-          <circle cx="100%" cy="${last}" r="6.5" fill="#d4592b" opacity=".15"/>
-          <circle cx="100%" cy="${last}" r="4" stroke="#fffaf5" stroke-width="1.5" fill="#d4592b"/>
-        </g>
-      </svg>
+        <b>${en?'Train':'训练'}</b>
+      </div>
+      <div><strong>checkpoint.pt</strong><code>num_blocks = 3</code></div>
+      <span>${icon('check')}${en?'Saved depth matches the plan':'检查点与计划一致，均为 3 层'}</span>
     </div>`;
   }
 
   function ranking(en, rank) {
-    const selected = Math.max(1, Math.min(10, Math.trunc(Number(rank)) || 1));
-    const prompt = en ? 'Pick the target item’s rank' : '点选目标商品的排名';
+    const prompt = en ? 'Target rank for user A' : '选择用户 A 的目标商品排名';
     const buttons = Array.from({length: 10}, (_, i) => {
-      const r = i + 1;
-      const h = (36 * gain(r)).toFixed(2);
+      const r = i + 1, h = 36 * gain(r);
       const label = en ? 'Rank ' + r : '第 ' + r + ' 名';
-      return `<button class="rv-rank" type="button" data-rank="${r}" aria-label="${label}" aria-pressed="${r===selected}">
+      return `<button class="rv-rank" type="button" data-rank="${r}" aria-label="${label}" aria-pressed="${r===rank}">
         <svg aria-hidden="true" width="100%" height="36" viewBox="0 0 24 36" preserveAspectRatio="none">
-          <path d="M0 36v-${h-2}q0 -2 2 -2h20q2 0 2 2V36Z" fill="currentColor"/>
+          <path d="M0 36v-${(h-2).toFixed(2)}q0 -2 2 -2h20q2 0 2 2V36Z" fill="currentColor"/>
         </svg><span>${r}</span>
       </button>`;
     }).join('');
-    return `<div class="rv-ranking">
+    return `<div class="rv-ranking" role="group" aria-label="${prompt}">
       <div class="rv-prompt">
-        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 20 20" stroke="#d4592b" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" fill="none">
-          <path d="M6 6l11 4-4.8 2.2L10 17zM4 4 2 2M8 3V1M3 8H1M12.2 12.2 17 17"/>
-        </svg>
         <span>${prompt}</span>
-        <span class="rv-location">${en ? 'Rank ' + selected : '第 ' + selected + ' 名'}</span>
+        <button type="button" class="rv-miss" data-rank="0" aria-pressed="${rank===0}">${en?'Miss top 10':'未进前 10'}</button>
       </div>
-      <div class="rv-choices" role="group" aria-label="${prompt}">${buttons}</div>
+      <div class="rv-choices">${buttons}</div>
       <div class="rv-metric" aria-live="polite" aria-atomic="true">
-        <span class="rv-caption"><span>${en ? 'Per-user' : '单用户'}</span> NDCG@10</span>
-        <span class="rv-formula">1 / log₂(<b>${selected}</b> + 1) =</span>
-        <strong class="rv-score">${gain(selected).toFixed(4)}</strong>
+        <span class="rv-caption"><span>${en?'User A':'用户 A'}</span> NDCG@10</span>
+        <span class="rv-formula">${rank ? `1 / log₂(<b>${rank}</b> + 1) =` : en?'Miss →':'未命中 →'}</span>
+        <strong class="rv-score">${gain(rank).toFixed(4)}</strong>
       </div>
     </div>`;
   }
 
-  window.replayViz = {loss, ranking};
+  function analysis(en, result) {
+    const {baseline, candidate, before, after} = result;
+    const row = (name, ranks, score) => `<tr><th scope="row">${name}</th>
+      ${ranks.map(r=>`<td>${r ? '#' + r : en?'Miss':'未命中'}</td>`).join('')}
+      <td>${score.toFixed(4)}</td></tr>`;
+    return `<table class="rv-analysis">
+      <thead><tr><th scope="col">${en?'Target rank':'目标排名'}</th><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th><th scope="col">NDCG@10</th></tr></thead>
+      <tbody>${row(en?'4 blocks':'4 层基线',baseline,before)}${row(en?'3 blocks':'3 层候选',candidate,after)}</tbody>
+    </table>`;
+  }
+  window.replayViz = {compare, checkpoint, ranking, analysis};
 })();

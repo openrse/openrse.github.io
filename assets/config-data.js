@@ -308,18 +308,34 @@
   const lines = o => Object.entries(o).map(([k,v]) => '  ' + k + ': ' + yamlValue(v));
   const list = v => Array.isArray(v) ? v : [v];
 
-  function generate(id, values = {}) {
-    const base = template(id);
-    const selected = resolve(id, values);
-    const gen = selected.generate_proposals;
-    const probe = selected.select_proposal === 'probe_screening';
-    const learned = gen === 'learned_generation';
+  function selectedMethods(base, selected) {
     const distill = selected.distill_experience === 'combined' ? distillers : selected.distill_experience;
     const methods = {...selected, distill_experience: distill, ...base.methods};
     const updates = list(methods.apply_update || 'context_memory');
-    if (learned && !updates.includes('research_model')) {
+    if (selected.generate_proposals === 'learned_generation' && !updates.includes('research_model')) {
       methods.apply_update = [...updates, 'research_model'];
     }
+    return methods;
+  }
+
+  // Resolve implicit registry defaults for the diagram without adding them to the YAML.
+  function workflow(id, values = {}) {
+    const methods = selectedMethods(template(id), resolve(id, values));
+    return {
+      resolve_scope:'open', build_plan:'training_plan', analyze_repository:'default', implement_and_check:'default',
+      run_training:'default', evaluate:'fixed_protocol', analyze_result:['effect_analysis','hypothesis_analysis'],
+      select_evidence:['result_feedback','process_feedback'],
+      apply_update:'context_memory', ...methods
+    };
+  }
+
+  function generate(id, values = {}) {
+    const base = template(id);
+    const selected = resolve(id, values);
+    const methods = selectedMethods(base, selected);
+    const gen = selected.generate_proposals;
+    const probe = selected.select_proposal === 'probe_screening';
+    const distill = methods.distill_experience;
     const harnesses = {...base.harnesses};
     harnesses['generate_proposals.' + gen] = 'direct_llm';
     if (!probe) harnesses['select_proposal.model_estimate'] = 'direct_llm';
@@ -341,7 +357,7 @@
       for (const method of distillers) assigned.delete(method);
       for (const method of list(distill)) assigned.add(method);
     }
-    if (learned && !updates.includes('research_model')) assigned.add('research_model');
+    if (gen === 'learned_generation' && !list(base.methods.apply_update).includes('research_model')) assigned.add('research_model');
     return [
       '# ' + path(id),
       'methods:', ...lines(methods),
@@ -353,5 +369,5 @@
       base.runtime, ''
     ].join('\n');
   }
-  root.RSEConfig = {tasks, controls, defaults, generate, filename, path, command, runCommand};
+  root.RSEConfig = {tasks, controls, defaults, workflow, generate, filename, path, command, runCommand};
 })(window);

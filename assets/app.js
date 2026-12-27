@@ -33,7 +33,6 @@ const glyphs = {
  spark:'M12 2c1 7 3 9 10 10-7 1-9 3-10 10-1-7-3-9-10-10 7-1 9-3 10-10Z',
  lock:'M6 10h12v11H6zM8 10V7a4 4 0 0 1 8 0v3M12 14v3',
  layers:'M12 3 2 8l10 5 10-5-10-5ZM2 12l10 5 10-5M2 16l10 5 10-5',
- compare:'M4 7h16m-4-4 4 4-4 4M20 17H4m4 4-4-4 4-4',
  terminal:'M4 6l6 6-6 6M13 18h7',
  zoom:'M17 17l5 5M11 7v8M7 11h8M19.5 11a8.5 8.5 0 1 0-17 0 8.5 8.5 0 1 0 17 0',
  left:'M20 12H4m6-6-6 6 6 6'
@@ -62,6 +61,7 @@ function navigation(){
     en=!en;
     try{const url=new URL(location.href);if(en)url.searchParams.set('lang','en');else url.searchParams.delete('lang');history.replaceState(null,'',url)}catch{}
     localize();
+    highlight();
   };
   // Quiet contour lines around the original fox and wordmark.
   function mesh(side) {
@@ -108,66 +108,79 @@ function chipStack(n, x, tone='orange') {
   }
   return parts;
 }
-function modelArt(change){
+function modelArt(change,baselineRank){
  const dot=(x,y,r,c)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
  let content;
  if(change){
    content=chipStack(4,135,'neutral')+chipStack(3,425)+`<g fill="none" stroke="#c45a2d" stroke-width="2"><path class="stream" d="M208 71H351"/><path d="M341 64l10 7-10 7"/><path d="M370 46l55-25 55 25-55 25Z" stroke-width="1.1" opacity=".65" stroke-dasharray="4 4"/></g>
-   <text x="280" y="55" font-family="monospace">num_blocks</text><text x="135" y="149">4 blocks</text><text x="425" y="149" fill="#ad4118">3 blocks</text>`;
+   <text x="280" y="55" font-family="monospace">num_blocks</text><text x="135" y="149">${tr('基线 · 4 层','Baseline · 4 blocks')}</text><text x="425" y="149" fill="#ad4118">${tr('候选 · 3 层','Trial · 3 blocks')}</text>`;
  }else{
    const c=['#608b81','#956853','#e2964f','#da6031'];
-   const paths=[0,1,2,3].map(i=>{
+   const paths=c.map((color,i)=>{
      const y=26+28*i;
-     return `<path class="stream" d="M100 ${y}C156 ${y} 160 72 211 72" stroke="${c[i]}" stroke-width="1.4" fill="none"/>
+     return `<path class="stream" d="M100 ${y}C156 ${y} 160 72 211 72" stroke="${color}" stroke-width="1.4" fill="none"/>
      <rect x="42" y="${y-11}" width="62" height="22" rx="6" fill="white" stroke="#dccac1"/>
-     ${dot(54,y,4,c[i])}<path d="M65 ${y}h${[27,14,21,30][i]}" stroke="#cdbcb4" stroke-width="3.5" stroke-linecap="round"/>`
+     ${dot(54,y,4,color)}<path d="M65 ${y}h${[27,14,21,30][i]}" stroke="#cdbcb4" stroke-width="3.5" stroke-linecap="round"/>`
    }).join('');
-   content=paths+chipStack(4,275)+`<path class="stream" d="M340 72H426" fill="none" stroke-width="1.7" stroke="#ca5f31"/><path d="M416 65l10 7-10 7" fill="none" stroke="#ca5f31" stroke-width="2"/>
-    <rect x="435" y="15" width="96" height="110" rx="12" fill="white" stroke="#dbc6b7"/>
-    ${[0,1,2,3,4].map(i=>`<g transform="translate(448 ${32+i*19})">${dot(1,0,3,i===0?'#c24b22':'#cfbfb7')}<rect x="11" y="-4" width="${58-i*10}" height="8" rx="3" fill="${i===0?'#da5d29':'#ebc1a9'}"/></g>`).join('')}
-    <text x="74" y="149">${tr('交互序列','History')}</text><text x="275" y="149">HSTU</text><text x="482" y="149">Top 10</text>`;
+   const rows=Array.from({length:10},(_,i)=>{
+     const hit=i+1===baselineRank;
+     return `<g class="rank-line" transform="translate(440 ${17+i*11})">${dot(0,0,hit?3.7:2.5,hit?'#b34319':'#cfbfb7')}<rect x="10" y="-2.9" width="${58-i*4}" height="5.8" rx="2.8" fill="${hit?'#cf4e1d':'#ead3c4'}"/>${hit?`<text x="72" y="6" fill="#ae421a">#${baselineRank}</text>`:''}</g>`;
+   }).join('');
+   content=paths+chipStack(4,275)+`<path class="stream" d="M340 72H415" fill="none" stroke-width="1.7" stroke="#ca5f31"/><path d="M405 65l10 7-10 7" fill="none" stroke="#ca5f31" stroke-width="2"/>
+    <rect x="427" y="6" width="111" height="121" rx="12" fill="white" stroke="#dbc6b7"/>${rows}
+    <text x="74" y="149">${tr('用户 A 的历史','User A’s history')}</text><text x="275" y="149">${tr('4 层 HSTU','4-block HSTU')}</text><text x="482" y="149">Top 10</text>`;
  }
- return `<svg viewBox="0 0 560 158" class="architecture" role="img" aria-label="${change?'4 → 3 blocks':'History → HSTU → Top 10'}"><defs><linearGradient id="chip-top" x1="0" x2="0.25" y1="0" y2="1"><stop stop-color="#ffddc1"/><stop offset="1" stop-color="#ffa36a"/></linearGradient></defs><g font-size="15" fill="#704a37" font-weight="600" text-anchor="middle">${content}</g></svg>`;
+ const alt=change?tr('HSTU 从 4 层改为 3 层','HSTU depth changes from 4 to 3 blocks'):tr(`4 层 HSTU 将用户 A 的目标商品排在第 ${baselineRank} 名`,`Four-block HSTU ranks user A’s target at #${baselineRank}`);
+ return `<svg viewBox="0 0 560 158" class="architecture" role="img" aria-label="${alt}"><defs><linearGradient id="chip-top" x1="0" x2="0.25" y1="0" y2="1"><stop stop-color="#ffddc1"/><stop offset="1" stop-color="#ffa36a"/></linearGradient></defs><g font-size="15" fill="#704a37" font-weight="600" text-anchor="middle">${content}</g></svg>`;
 }
 let rank=3, seconds=0, scene=-1, rate=1, run=!motion.matches, visible=true, last=time();
-const tracks=()=>[
- [1,2,tr('分析基线','Inspect baseline'),tr('从用户历史预测下一个商品','Predict the next item'),tr('固定 Amazon Beauty 验证集，使用 HSTU 对全库排序，评估前 10 个推荐。','Rank the full Beauty catalog with HSTU and evaluate the top ten on a fixed validation set.')],
- [3,5,tr('提出假设','Form a hypothesis'),tr('少一层，排序效果会变吗？','What if HSTU used one fewer block?'),tr('只改变模型深度，固定随机种子与评测规则。先写下要检查的条件，再改代码。','Change only the depth. Keep the seed and evaluation rules fixed, and set checks before editing.')],
- [6,7,tr('修改代码','Edit code'),tr('让改动可以逐行核对','Inspect the change line by line'),tr('把模型配置中的层数从 4 改成 3，保留评测脚本和数据划分。','Change the block count from four to three. Leave the evaluator and the data split untouched.')],
- [8,8,tr('训练并验证','Train and verify'),tr('训练结束后，检查实际层数','Check the trained model’s depth'),tr('读取 checkpoint.pt 中的模型配置，验证训练实际使用了 3 个模块。','Read the model configuration in checkpoint.pt to check that training used three blocks.')],
- [9,9,tr('固定协议评测','Score the ranking'),tr('命中位置决定得分','Rank determines the score'),tr('每位用户有一个目标商品。排得越靠前，得分越高，前 10 名未命中则为零。','For one target per user, earlier hits earn more credit. A miss in the top ten scores zero.')],
- [10,10,tr('分析结果','Analyze results'),tr('代码生效了，指标也提高了吗？','Does the change improve ranking?'),tr('分别记录实现检查和验证得分。即使模型结构符合预期，也要独立比较全量用户的平均得分。','Log implementation checks separately and compare the average over all validation users.')],
- [11,13,tr('更新经验','Update memory'),tr('一轮实验，留下两类结果','Two updates from one round'),tr('仅在候选达到晋升条件时替换当前模型。无论是否晋升，下一轮都能利用这次经验。','Only promote qualifying candidates. The next round can learn from the trial even if the model stays the same.')]
-];
-function artwork(i){
- if(i<2)return modelArt(i===1);
- if(i===2)return `<div class="diff"><div>${icon('file')}model.json <small>−1 &nbsp; +1</small></div><code>{</code><code class="del">− &nbsp;"num_blocks": 4</code><code class="add">+ &nbsp;"num_blocks": 3</code><code>}</code></div>`;
- if(i===3)return window.replayViz.loss(en);
- if(i===4)return window.replayViz.ranking(en,rank);
- const items=i===5?[
- ['code',tr('实现检查','Intent check'),'model.json → 3'],
- ['check',tr('机制检查','Mechanism'),'checkpoint → 3'],
- ['chart',tr('独立评分','Evaluation'),'mean(NDCG@10)']
- ]:[
- ['branch',tr('推荐模型演化','RS evolution'),tr('验证得分 → 选择下一轮模型','Validation → next parent')],
- ['loop',tr('研究方法演化','Method evolution'),tr('实验反馈 → 更新研究记忆','Feedback → research memory')]
+// A scene may span multiple steps. Its link focuses the method depicted in the scene.
+const focalSteps=[[2,'task_diagnostics'],[5,'model_plan'],[7,'intent_verification'],[8,'mechanism_verification'],[9,'fixed_protocol'],[10,'effect_analysis'],[13,'context_memory']];
+const sceneIcons=['layers','branch','code','check','sliders','chart','loop'];
+function tracks(){
+ const {before,after,delta,baseline}=window.replayViz.compare(rank);
+ const direction=delta>0?tr('提高','increases by'):tr('降低','decreases by');
+ const result=delta===0?tr('平均得分不变','The mean score is unchanged'):tr(`平均得分${direction} ${Math.abs(delta).toFixed(4)}`,`Mean score ${direction} ${Math.abs(delta).toFixed(4)}`);
+ return [
+ [1,2,tr('分析基线','Inspect baseline'),tr('目标商品排在第几位？','Where does the target item rank?'),tr(`根据用户 A 的交互历史，4 层 HSTU 把下一次交互的商品排在第 ${baseline[0]} 名。图中橙色条标出了它的位置。`,`The four-block HSTU ranks user A’s next item at #${baseline[0]}. The orange bar marks its position in the top ten.`)],
+ [3,5,tr('提出假设','Form a hypothesis'),tr('减少一层能改善排序吗？','Would one fewer block improve ranking?'),tr('计划只把 HSTU 从 4 层改成 3 层，保持随机种子、验证集和评分规则不变。','Test three blocks instead of four. Keep the same random seed, validation split and scoring rule.')],
+ [6,7,tr('修改代码','Edit code'),tr('只修改模型层数','Change only the block count'),tr('在 model.json 中将 num_blocks 从 4 改为 3，核对改动是否符合实验计划。','Set num_blocks to 3 in model.json. Check the diff against the plan before training.')],
+ [8,8,tr('训练并验证','Train and verify'),tr('训练实际用了几层？','How many blocks did training use?'),tr('训练后，从 checkpoint.pt 的 model_config 中读出 num_blocks，与计划的 3 层核对。','After training, read num_blocks from model_config in checkpoint.pt and compare it with the planned depth.')],
+ [9,9,tr('固定协议评测','Score the ranking'),tr('改变排名，看看得分','Try a different rank'),tr('为 3 层候选选择一个排名。目标商品越靠前，用户 A 的得分越高。未进前 10 得 0 分。','Pick a rank for the three-block model. Earlier hits score more. A miss in the top ten scores zero.')],
+ [10,10,tr('分析结果','Analyze results'),result,tr('表中是三位模拟用户的目标排名。只改变 A 的排名，计算三人的平均 NDCG@10。','These are target ranks for three simulated users. Only A’s rank changes. NDCG@10 averages their scores.')],
+ [11,13,tr('更新经验','Update memory'),tr('下一轮用哪个模型？','Which model starts the next round?'),tr(`本例要求得分严格提高。${after.toFixed(4)} ${delta>0?'高于':delta<0?'低于':'等于'} ${before.toFixed(4)}，${delta>0?'改用 3 层候选':'保留 4 层基线'}，同时记录本次实验。`,`Promotion requires a gain. ${after.toFixed(4)} ${delta>0?'beats':delta<0?'falls below':'ties'} ${before.toFixed(4)}. ${delta>0?'Use three blocks':'Keep four blocks'} and record the outcome.`)]
  ];
- return `<div class="outputs o${i}">${items.map(([ic,title,item])=>`<div>${icon(ic)}<strong>${title}</strong><span>${item}</span></div>`).join('')}</div>`;
+}
+function artwork(i){
+ const viz=window.replayViz, result=viz.compare(rank);
+ if(i<2)return modelArt(i===1,result.baseline[0]);
+ if(i===2)return `<div class="diff"><div>${icon('file')}model.json <small>−1 &nbsp; +1</small></div><code>{</code><code class="del">− &nbsp;"num_blocks": 4</code><code class="add">+ &nbsp;"num_blocks": 3</code><code>}</code></div>`;
+ if(i===3)return viz.checkpoint(en,chipStack,icon);
+ if(i===4)return viz.ranking(en,rank);
+ if(i===5)return viz.analysis(en,result);
+ const promote=result.delta>0;
+ const memory=promote?tr('减层后得分提高','Fewer blocks helped'):result.delta<0?tr('减层后得分回落','Fewer blocks hurt'):tr('减层后得分持平','No change in score');
+ const items=[
+ ['branch',tr('下一轮基线','Next baseline'),promote?tr('改用 3 层模型','Use 3 blocks'):tr('保留 4 层模型','Keep 4 blocks')],
+ ['loop',tr('研究记忆','Research memory'),memory]
+ ];
+ return `<div class="outputs o6">${items.map(([ic,title,item])=>`<div>${icon(ic)}<strong>${title}</strong><span>${item}</span></div>`).join('')}</div>`;
 }
 function drawScene(force=false){
  const i=Math.min(6,Math.floor(seconds/3));
  if(i===scene&&!force)return;
  scene=i;
  const a=tracks(),[lo,hi,,title,desc]=a[i];
- if(force)$('stages').innerHTML=a.map(([start,end,name],k)=>`<button data-scene="${k}" aria-label="${two(k+1)} ${name}" aria-controls="frame"><span class="bullet"></span><span class="stage-text">${name}</span><span class="signal"><i></i><i></i><i></i></span></button>`).join('');
+ if(force)$('stages').innerHTML=a.map(([start,end,name],k)=>`<button data-scene="${k}" title="${name}" aria-label="${tr('第 '+(k+1)+' 幕 · ','Scene '+(k+1)+' · ')}${name}" aria-controls="frame"><span class="bullet"></span><span class="stage-text">${name}</span><span class="signal"><i></i><i></i><i></i></span></button>`).join('');
  $$('#stages button').forEach((el,k)=>{
    el.className=k===i?'on':k<i?'past':'';
    el.setAttribute('aria-current',k===i?'step':'false');
-   el.firstElementChild.innerHTML=k<i?icon('check'):two(k+1);
+   el.firstElementChild.innerHTML=icon(sceneIcons[k]);
  });
  $('range-label').textContent=(lo===hi?'STEP ':'STEPS ')+two(lo)+(lo===hi?'':'–'+two(hi))+'   /   '+phases()[phase(lo)];
  $('range-label').insertAdjacentHTML('beforeend',icon('right'));
- $('range-label').title=tr('跳到对应的工作流步骤','Go to the corresponding workflow step');
+ const focus=focalSteps[i][0];
+ $('range-label').title=tr('查看第 '+two(focus)+' 步','View step '+two(focus))+' · '+stepName(steps[focus-1]);
  $('frame').innerHTML=`<div class="slide"><h3>${title}</h3><div class="art">${artwork(i)}</div><p>${desc}</p></div>`;
 }
 function progress(){
@@ -189,9 +202,8 @@ function player(){
  const a=$('replay');
  $('range-label').onclick=()=>{
    seek(seconds);
-   const n=tracks()[scene][0];
-   chooseStep(n,true);
-   $('workflow').scrollIntoView({behavior:!motion.matches?'smooth':'instant'});
+   const [n,key]=focalSteps[scene];
+   openStep(n,steps[n-1].methods.findIndex(m=>m.value===key));
  };
  $('play').onclick=()=>seek(seconds>=21?0:seconds,!run);
  $('prev').onclick=()=>seek((scene-1)*3);
@@ -223,11 +235,11 @@ function player(){
    d.innerHTML=`<button class="close" aria-label="Close">${icon('close')}</button>
    <span class="kicker">HSTU · Amazon Beauty</span>
    <h2>${tr('论文中的两轮验证','Two validation rounds')}</h2>
-   <p>${tr('按同一协议，在 Amazon Beauty 全库验证集上比较基线与两轮候选。下列分数来自论文中的实际实验，与回放里的层数示例无对应关系。','The baseline and both candidates use the same full-catalog validation protocol. These measurements come from the manuscript and are independent of the depth-change illustration.')}</p>
+   <p>${tr('按同一协议，在 Amazon Beauty 全库验证集上比较基线与两轮候选。下列分数来自论文中的实际实验，与演示中的层数调整无对应关系。','The baseline and both candidates use the same full-catalog validation protocol. These measurements come from the manuscript and are independent of the depth-change illustration.')}</p>
    <div class="results">${[tr('基线','Baseline'),tr('第一轮','Round 1'),tr('第二轮','Round 2')].map((n,i)=>`<div><span>${n}</span><b>${h.values[i].toFixed(4)}</b><small>${h.metric}</small></div>`).join('')}</div>
    <p>${tr(`两轮合计用时 ${h.minutes} 分钟，调用模型 ${h.calls} 次，消耗约 ${h.tokens}M token。正式检查通过 ${h.checks[0]} 次。`,`The run took ${h.minutes} minutes, with ${h.calls} model calls and about ${h.tokens}M tokens. ${h.checks[0]} formal checks passed.`)}</p>
    <small>${tr('六任务公开验证表','Source · Public validation across six tasks')} · ${window.RSEBenchData.run}</small>
-   <button class="plain" id="all-results">${tr('对比六个任务','Compare all six tasks')}${icon('right')}</button>`;
+   <button class="plain" id="all-results">${tr('查看全部实验结果','View all results')}${icon('right')}</button>`;
    $('all-results').onclick=()=>{d.close();openResults('hstu')};
    d.querySelector('button').onclick=()=>d.close();d.showModal();
  };
@@ -236,27 +248,39 @@ function player(){
 
 
 // Steps are shown in the same order as the framework registry.
-let step=4, method=1, flowTimer=null, flowPosition=0;
+const linkedTask = (params.get('task') || '').toLowerCase();
+let task=config.tasks.some(t=>t.id===linkedTask)?linkedTask:'hstu';
+let values=config.defaults(task), yaml='';
+const taskName=()=>config.tasks.find(t=>t.id===task).name;
+let configured=config.workflow(task,values);
+function methodKeys(n){
+ const value=configured[steps[n-1].key];
+ return Array.isArray(value)?value:[value];
+}
+function firstMethod(n){
+ return steps[n-1].methods.findIndex(m=>m.value===methodKeys(n)[0]);
+}
+let step=1, method=firstMethod(step), flowTimer=null, flowPosition=0;
 const stepName=s=>en?s.en:s.title;
 function diagram(){
  $('phase-switch').innerHTML=phases().map((name,i)=>`<button class="p${i}" data-phase="${i}">${name}</button>`).join('');
  $('lanes').innerHTML=phases().map((name,i)=>{
    const all=steps.filter(s=>phase(s.id)===i);
-   const count=all.flatMap(s=>s.methods).filter(m=>m.counted).length;
    return `<div class="lane p${i}">
-    <div class="lane-head">${icon(['compass','code','loop'][i])}<h3>${name}</h3><span>${count} ${tr('种方法','methods')}</span></div>
+    <div class="lane-head">${icon(['compass','code','loop'][i])}<h3>${name}</h3></div>
     <div class="nodes">${all.map(s=>`<button data-step="${s.id}" aria-controls="inspector"><span class="sn">${two(s.id)}</span><span>${stepName(s)}</span>${icon('chev')}</button>`).join('')}</div>
-    <span class="handoff">${['ExperimentPlan','ExperimentResult','EvolutionUpdate'][i]}</span>
+    <span class="handoff"><span>${tr('阶段产物','Phase output')}</span>${['ExperimentPlan','ExperimentResult','EvolutionUpdate'][i]}</span>
     ${i===2?'':`<span class="join">${icon('right')}</span>`}</div>`;
  }).join('');
  $('feedback').innerHTML=`<svg viewBox="0 0 1000 80" preserveAspectRatio="none" aria-hidden="true" fill="none" stroke-width="1.6">
     <path class="rs" stroke="#3f836d" d="M500 0v15q0 9-9 9H210q-9 0-9-9V1m-5 7 5-7 5 7"/>
     <path class="me" stroke="#c05d31" stroke-dasharray="6 4" d="M842 0v44q0 10-10 10H134q-10 0-10-10V1"/><path stroke="#c05d31" d="M119 8l5-7 5 7"/>
-   </svg><span title="${tr('按评测结果决定下一轮基线','Select the next parent model')}">${icon('loop')}${tr('推荐模型演化','RS evolution')}</span><span title="${tr('更新下轮的记忆和策略','Update research memory and policy')}">${icon('loop')}${tr('研究方法演化','Method evolution')}</span>`;
+   </svg><span title="${tr('按验证结果选择下一轮的基线模型','Choose the next baseline model using validation results')}">${icon('loop')}${tr('模型进化','Model evolution')}</span><span title="${tr('根据实验反馈更新 Harness 的记忆与策略','Use feedback to update the harness’s memory and strategy')}">${icon('loop')}${tr('Harness 进化','Harness evolution')}</span>`;
  refreshFlow();
 }
 function refreshFlow(){
  const s=steps[step-1],m=s.methods[method],p=phase(step);
+ const enabled=methodKeys(step);
  $$('#lanes [data-step]').forEach(b=>{
    b.setAttribute('aria-pressed',Number(b.dataset.step)===step?'true':'false');
    b.classList.toggle('done',flowPosition>Number(b.dataset.step));
@@ -265,21 +289,21 @@ function refreshFlow(){
  $$('#phase-switch button').forEach((b,i)=>b.setAttribute('aria-pressed',p===i));
  $('feedback').classList.toggle('rs-on',flowPosition>=10 || (!flowPosition&&step===10));
  $('feedback').classList.toggle('me-on',flowPosition>=13 || (!flowPosition&&step===13));
- $('flow-play').innerHTML=icon(flowTimer?'pause':flowPosition===14?'restart':'play')+ (flowTimer?tr('暂停','Pause'):flowPosition===14?tr('重新播放','Play again'):flowPosition?tr('继续播放','Resume'):tr('播放流程','Play workflow'));
+ $('flow-play').innerHTML=icon(flowTimer?'pause':flowPosition===14?'restart':'play')+ (flowTimer?tr('暂停','Pause'):flowPosition===14?tr('重新播放','Play again'):flowPosition?tr('继续播放','Resume'):tr('播放工作流','Play workflow'));
  $('workflow').classList.toggle('animating',!!flowTimer);
  const send=[3,4,12].includes(step);
  $('inspector').className='inspector p'+p;
  $('inspector').innerHTML=`<div class="contract">
    <div class="spec-label"><span>STEP ${two(step)}</span><span>${esc(s.key)}</span></div>
    <h3>${stepName(s)}</h3><p>${en?s.descEn:s.description}</p>
-   <div class="io"><span><small>Input</small><code>${esc(s.input)}</code></span>${icon('right')}<span><small>Output</small><code>${esc(s.output)}</code></span></div>
+   <div class="io"><span><small>${tr('步骤输入','Step input')}</small><code>${esc(s.input)}</code></span>${icon('right')}<span><small>${tr('步骤输出','Step output')}</small><code>${esc(s.output)}</code></span></div>
    </div>
    <div class="method">
     <div class="spec-label">${tr('方法与实现','Methods')}${s.composable?`<span>${tr('支持组合','Composable')}</span>`:''}</div>
-    <div class="choices">${s.methods.map((choice,i)=>`<button data-method="${i}" aria-pressed="${i===method}">${choice.name}</button>`).join('')}</div>
+    <div class="choices">${s.methods.map((choice,i)=>`<button data-method="${i}" title="${choice.name}" aria-pressed="${i===method}">${enabled.includes(choice.value)?'<span class="configured" aria-label="'+tr('已配置','Configured')+'">'+icon('check')+'</span>':''}${window.RSEMethods.label(choice,en)}</button>`).join('')}</div>
     <p>${en?m.noteEn:m.note}</p>
-    <code class="assign">${s.key}: <b>${m.value}</b></code>
-    <div class="associated"><small>${m.papers.length?tr('相关工作','Related')+' · '+m.papers.join(' / '):!m.counted?tr('基础实现，未计入 28 种方法','Not counted in the 28 methods'):''}</small>
+    <code class="assign">${s.key}: <b>${enabled.length>1&&enabled.includes(m.value)?'['+enabled.map(key=>key===m.value?'<mark>'+key+'</mark>':key).join(', ')+']':m.value}</b></code>
+    <div class="associated"><small>${m.papers.length?tr('相关工作','Related')+' · '+m.papers.join(' / '):!m.counted?tr('框架基础实现','Framework implementation'):''}</small>
     <div class="flow-targets">${m.counted?`<button id="find-method" class="plain">${tr('在方法库查看','View in library')}${icon('right')}</button>`:''}
     ${send?`<button id="apply" class="plain">${tr('用于配置','Use in YAML')}${icon('right')}</button>`:''}</div></div>
    </div>`;
@@ -291,7 +315,7 @@ function refreshFlow(){
  };
 }
 function halt(){clearInterval(flowTimer);flowTimer=null}
-function chooseStep(n,focus=false,index=0){
+function chooseStep(n,focus=false,index=firstMethod(n)){
  halt();flowPosition=0;step=n;method=index;refreshFlow();
  if(focus)document.querySelector('[data-step="'+n+'"]').focus({preventScroll:true});
 }
@@ -313,20 +337,17 @@ function framework(){
  $('flow-play').onclick=()=>{
    if(flowTimer){halt();refreshFlow();return}
    seek(seconds);
-   if(flowPosition===0||flowPosition>=14){flowPosition=1;step=1;method=0}
+   if(flowPosition===0||flowPosition>=14){flowPosition=1;step=1;method=firstMethod(step)}
    flowTimer=setInterval(()=>{
      if(document.hidden)return;
      flowPosition++;
-     if(flowPosition>13)halt();else {step=flowPosition;method=0}
+     if(flowPosition>13)halt();else {step=flowPosition;method=firstMethod(step)}
      refreshFlow();
    },1650);
    refreshFlow();
  };
 }
 // Build complete task files directly from validated templates.
-const linkedTask = (params.get('task') || '').toLowerCase();
-let task=config.tasks.some(t=>t.id===linkedTask)?linkedTask:'hstu';
-let values=config.defaults(task), yaml='';
 function selectBox(id,title,options,help,stepNo){
  return `<div class="choice-field"><label for="${id}">${stepNo?`<span>STEP ${two(stepNo)}</span>`:icon('db')}${title}</label>
  <div class="select-wrap"><select id="${id}" aria-describedby="help-${id}">${options}</select>${icon('down')}</div>
@@ -345,6 +366,7 @@ function colorLine(line){
  return key?`<b>${esc(key)}</b>${esc(value)}`:esc(line);
 }
 function refreshCode(highlight=''){
+ configured=config.workflow(task,values);
  const def=config.defaults(task);
  const diff=Object.keys(def).filter(k=>values[k]!==def[k]);
  yaml=config.generate(task,values);
@@ -355,7 +377,9 @@ function refreshCode(highlight=''){
    const cls=[diff.includes(key)?'edited':'',key===highlight?'flash':''].join(' ');
    return `<span class="loc ${cls}"><span class="num" aria-hidden="true">${two(i+1)}</span><span>${colorLine(line)}</span></span>`;
  }).join('');
- $('yaml').scrollTop=$('yaml').scrollLeft=0;
+ const line=$('yaml').querySelector('.flash');
+ $('yaml').scrollLeft=0;
+ $('yaml').scrollTop=line ? Math.max(0,line.offsetTop-$('yaml').clientHeight/3) : 0;
  $('command').textContent=config.command(task);
  $('instruction').innerHTML=tr('下载后将文件放入仓库的 <code>configs/tasks/</code>。在仓库根目录执行这条命令，仅预览计划，不调用模型或启动训练。','Save the file in <code>configs/tasks/</code>. Run this command from the repository root to preview the plan without model calls or training.');
  $('changed').textContent=diff.length?(diff.length+tr(' 项已调整',' modified')):tr('默认方案','Task defaults');
@@ -367,6 +391,7 @@ function setOption(k,v){
  const c=config.controls(task,en?'en':'zh').find(o=>o.key===k);
  $(k).value=v;$('help-'+k).textContent=c.options.find(o=>o.value===v).help;
  refreshCode(k);
+ chooseStep(c.step);
 }
 async function copy(text){
  try{
@@ -394,11 +419,11 @@ function playground(){
    if(!b||b.dataset.task===task)return;
    task=b.dataset.task;
    values=config.defaults(task);
-   renderControls();refreshCode();
+   renderControls();refreshCode();chooseStep(step);
    $('taskbar').querySelector('[aria-pressed=true]').focus({preventScroll:true});
    toast(tr('已载入该任务的默认方法','Task defaults loaded'));
  };
- $('defaults').onclick=()=>{values=config.defaults(task);renderControls();refreshCode();toast(tr('已恢复任务默认值','Task methods reset'))};
+ $('defaults').onclick=()=>{values=config.defaults(task);renderControls();refreshCode();chooseStep(step);toast(tr('已恢复任务默认值','Task methods reset'))};
  $('copy-yaml').onclick=()=>copy(yaml);
  $('copy-command').onclick=()=>copy(config.command(task));
  $('download').onclick=()=>{
@@ -410,7 +435,7 @@ function playground(){
 function reveal(element,block='start'){
  element.scrollIntoView({behavior:motion.matches?'instant':'smooth',block});
 }
-function openStep(n,index=0){
+function openStep(n,index){
  chooseStep(n,true,index);
  reveal(innerHeight<790 || innerWidth<=760 ? document.querySelector('[data-step="'+n+'"]') : $('workflow'));
 }
@@ -418,7 +443,7 @@ function applyMethod(n,index){
  const s=steps[n-1], m=s.methods[index];
  setOption(s.key,m.value);
  $(s.key).focus({preventScroll:true});reveal($('playground'));
- toast(tr('已选用 ','Selected ')+m.name);
+ toast(tr('已选用 ','Selected ')+window.RSEMethods.label(m,en));
 }
 function openResults(id){
  window.RSEBenchmark.showTask(id);
@@ -429,16 +454,18 @@ function localize(){
  document.title=tr('OpenRSE · 推荐系统研究智能体','OpenRSE · Recommender Systems Engineer Agents');
  fixedText.forEach(([el,z,e])=>el.textContent=tr(z,e));
  $('language').innerHTML=icon('language')+tr('EN','中文');
+ $('nav').setAttribute('aria-label',tr('主导航','Main navigation'));
+ $('menu').setAttribute('aria-label',tr('导航菜单','Navigation menu'));
  label('language',tr('Switch to English','切换到中文'));
  label('prev',tr('上一幕','Previous scene'));label('next',tr('下一幕','Next scene'));label('rate',tr('切换倍速','Playback speed'));
- label('replay-again',tr('从头播放','Restart')); label('seek',tr('回放进度','Playback time'));
+ label('replay-again',tr('从头播放','Restart')); label('seek',tr('演示进度','Playback time'));
+ $('taskbar').setAttribute('aria-label',tr('内置任务模板','Built-in task templates'));
  label('flow-reset',tr('返回第一步','Reset to step one'));
  label('copy-command',tr('复制命令','Copy command'));
  $('copy-yaml').innerHTML=icon('copy')+tr('复制','Copy');
  drawScene(true);progress();playButton();diagram();renderControls();refreshCode();
  const context={en,tr,esc,icon,two,steps,phases,phase,openStep,applyMethod,openResults,motion,copy,reveal,
-   config:()=>({task,yaml,filename:config.filename(task),plan:config.command(task),name:config.tasks.find(t=>t.id===task).name})};
- window.RSEWhy.render(context);
+   config:()=>({task,yaml,filename:config.filename(task),plan:config.command(task),name:taskName()})};
  window.RSEEvolution.render(context);
  window.RSEMethods.render(context);
  window.RSEBenchmark.render(context);

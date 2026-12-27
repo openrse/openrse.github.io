@@ -1,4 +1,4 @@
-.rv-loss, .rv-ranking {
+.rv-ranking {
   box-sizing: border-box;
   width: 100%;
   min-width: 0;
@@ -10,24 +10,11 @@
   letter-spacing: normal;
   text-align: left;
 }
-.rv-loss { padding: 22px 42px 23px 33px; }
-.rv-loss .rv-plot {
-  display: block;
-  width: 100%;
-  height: 100%;
-  overflow: visible;
-  fill: #796866;
-  font: 10.5px system-ui, sans-serif;
-}
-.rv-grid { stroke: #80615a; stroke-opacity: .14; stroke-width: 1; }
-.rv-axis { stroke: #80615a; stroke-opacity: .42; stroke-width: 1; }
-.rv-label { font-weight: 600; fill: #422f31; }
-.rv-end text { fill: #ad4521; font-size: 11px; font-weight: 600; }
 .rv-ranking {
   container: rv-box / inline-size;
   display: grid;
-  grid-template-rows: 23px 68px 42px;
-  gap: 6px;
+  grid-template-rows: 30px 64px 41px;
+  gap: 5px;
 }
 .rv-prompt, .rv-metric {
   display: flex;
@@ -36,8 +23,8 @@
   white-space: nowrap;
   font-size: 13px;
 }
-.rv-prompt svg { flex: none; width: 16px; height: 16px; }
-.rv-location { margin-left: auto; font-size: 12px; font-weight: 600; color: #ad4521; }
+.rv-miss { margin-left:auto; padding:5px 10px; min-height:30px; font-size:12px; color:var(--text); border:1px solid var(--line); border-radius:8px; background:#fff; }
+.rv-miss:is(:hover,[aria-pressed=true]) { color:var(--rust); background:#fce9da; border-color:#ebac87; }
 .rv-choices { display: grid; grid-template-columns: repeat(10,minmax(0,1fr)); gap: clamp(2px,1cqi,7px); }
 .rv-choices .rv-rank {
   box-sizing: border-box;
@@ -49,7 +36,7 @@
   gap: 4px;
   min-width: 0;
   width: 100%;
-  height: 68px;
+  height: 64px;
   padding: 0;
   border: 1px solid transparent;
   border-radius: 6px;
@@ -86,10 +73,34 @@
   .rv-caption > span { display: block; }
   .rv-score { font-size: 17px; }
 }
-@media (prefers-reduced-motion: no-preference) {
-  .rv-trace { animation: rv-draw .9s cubic-bezier(.3,.4,.45,1) both; }
-  .rv-end { animation: rv-fade .2s .85s both; }
-  .rv-choices .rv-rank { transition: background-color .14s, color .14s, border-color .14s; }
+
+.rv-check,.rv-analysis{width:min(100%,494px);font-variant-numeric:tabular-nums}
+.rv-check{display:grid;grid-template-columns:minmax(0,1fr) 24% minmax(0,1fr);align-items:center;row-gap:11px;position:relative}
+.rv-check>div:not(.rv-training){background:white;border:1px solid var(--line);border-radius:11px;min-width:0;padding:14px 3px}
+.rv-check strong,.rv-check code{display:block;font:600 14px var(--mono)}
+.rv-check code{font-size:13px;font-weight:500;color:var(--rust);margin-top:9px}
+.rv-check .rv-training{position:relative;display:grid;justify-items:center;gap:3px;font-size:12px;color:var(--text)}
+.rv-training:before,.rv-training:after{content:'';position:absolute;width:17%;top:40%;border-top:1px dashed #c68f71;left:0}
+.rv-training:after{left:auto;right:0}
+.rv-training svg{width:62%;max-width:80px;display:block}
+.rv-check>span{display:flex;grid-column:1/-1;justify-self:center;align-items:center;gap:6px;font-weight:600;color:#226851;font-size:13px}
+.rv-analysis{border:1px solid var(--line);border-radius:11px;border-spacing:0;background:white;overflow:hidden;text-align:center;font-size:14px}
+.rv-analysis th,.rv-analysis td{padding:11px 5px;font-size:inherit;border:0;line-height:1.3;font-weight:500}
+.rv-analysis th{font-weight:600}
+.rv-analysis thead{background:#f6f2ee;color:var(--text)}
+.rv-analysis tbody tr+tr>*{border-top:1px solid var(--line)}
+.rv-analysis tr>:nth-child(2){background:#fff1e6;color:var(--rust);font-weight:700}
+.rv-analysis tbody td:last-child{font-weight:700}
+@media(max-width:540px){
+ .rv-training:before,.rv-training:after{display:none}
+ .rv-check{grid-template-columns:minmax(0,1fr) 18% minmax(0,1fr)}
+ .rv-training svg{width:82%}
+ .rv-check strong,.rv-check code{font-size:clamp(11px,3.15vw,13px)}
+ .rv-check code{font-size:clamp(10px,2.85vw,12px)}
+ .rv-analysis{font-size:12px}
+ .rv-analysis th,.rv-analysis td{padding:11px 3px}
 }
-@keyframes rv-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
-@keyframes rv-fade { from { opacity: 0; } to { opacity: 1; } }
+@media(max-width:365px){
+ .rv-analysis{font-size:11px}
+ .rv-miss{padding-inline:6px}
+}

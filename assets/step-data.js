@@ -50,10 +50,10 @@ window.RSESteps = [
     descEn: "Fix the budget, planned edits, observations and pass criteria before changing code. The framework binds these details to the selected proposal and parent model.",
     input: "PlanInput", output: "PlanDetails", key: "build_plan", composable: false,
     methods: [
-      {name: "Feature Plan", value: "feature_plan", note: "规划输入特征的改动，确保训练和推理时的处理一致。示例为 IntSR。", noteEn: "Keep feature processing consistent across training and inference, as in IntSR.", papers: [], counted: true},
-      {name: "Model Plan", value: "model_plan", note: "规划模型结构和模块改动，并安排维度与权重检查。示例为 HSTU。", noteEn: "Plan architectural changes and check tensor shapes and checkpoints, as in HSTU.", papers: [], counted: true},
-      {name: "Training Plan", value: "training_plan", note: "规划优化器、采样或训练日程。示例包括 WuKong、RankMixer 和 OneTrans。", noteEn: "Specify the optimizer, sampling or schedule, as in WuKong, RankMixer and OneTrans.", papers: [], counted: true},
-      {name: "Decoding Plan", value: "decoding_plan", note: "TIGER 的固定权重方案只改解码策略，复用已有模型权重。", noteEn: "Reuse TIGER’s fixed checkpoint and change only its decoding strategy.", papers: [], counted: false}
+      {name: "Feature Plan", value: "feature_plan", note: "规划输入特征的改动，确保训练和推理时的处理一致。", noteEn: "Keep feature processing consistent across training and inference.", papers: [], counted: true},
+      {name: "Model Plan", value: "model_plan", note: "规划模型结构和模块改动，并安排维度与权重检查。", noteEn: "Plan architectural changes and check tensor shapes and checkpoints.", papers: [], counted: true},
+      {name: "Training Plan", value: "training_plan", note: "规划优化器、采样或训练日程。", noteEn: "Specify the optimizer, sampling or schedule.", papers: [], counted: true},
+      {name: "Decoding Plan", value: "decoding_plan", note: "保持模型权重不变，规划如何调整解码策略。", noteEn: "Plan changes to the decoding strategy while keeping the model weights fixed.", papers: [], counted: false}
     ]
   },
   {
@@ -82,7 +82,7 @@ window.RSESteps = [
     input: "TrainingInput", output: "TrainingResult", key: "run_training", composable: false,
     methods: [
       {name: "Mechanism Verification", value: "mechanism_verification", note: "结合训练产物检查预期行为，单独保存检查结果，便于区分机制失效和检查出错。", noteEn: "Inspect training artifacts and record check outcomes separately so checker errors remain distinguishable from negative findings.", papers: ["AgentX"], counted: true},
-      {name: "Standard Training", value: "default", note: "共享执行器运行任务适配器的训练命令，保存运行日志和任务要求的产物。", noteEn: "Run the adapter’s training command and retain logs and required artifacts.", papers: [], counted: false}
+      {name: "Standard Training", value: "default", note: "按任务要求训练并保存模型，或复用已有的固定权重。", noteEn: "Train and save the model or reuse a fixed checkpoint, as specified by the task.", papers: [], counted: false}
     ]
   },
   {
@@ -96,8 +96,8 @@ window.RSESteps = [
   },
   {
     id: 10, title: "分析实验结果", en: "Result Analysis",
-    description: "比较候选模型与本轮基线的差异，定位哪些群体受益，再判断观察到的结果是否支持原来的假设。",
-    descEn: "Compare the candidate with its parent, identify which groups benefit and assess whether the evidence supports the hypothesis.",
+    description: "比较候选方案与本轮基线的得分。还可按用户群体分析差异，或检查结果是否支持原假设。",
+    descEn: "Compare the candidate with the baseline. Optionally inspect user segments or check whether the results support the hypothesis.",
     input: "AnalysisInput", output: "ResultAnalysis", key: "analyze_result", composable: true,
     methods: [
       {name: "Effect Analysis", value: "effect_analysis", note: "直接计算候选相对基线的指标变化，不推断变化原因。", noteEn: "Compute metric changes against the parent without attributing causes.", papers: ["RecHarness", "Astar", "Try Before You Evolve", "E2E-SER", "AgentX"], counted: true},
@@ -128,8 +128,8 @@ window.RSESteps = [
   },
   {
     id: 13, title: "更新研究能力", en: "Capability Update",
-    description: "把经验和原始证据写入带版本的研究状态，影响下一轮如何提出和筛选方案。是否替换推荐模型基线由独立的评分规则决定。",
-    descEn: "Publish a versioned update that guides future proposals and selection. A separate scoring rule determines whether the candidate becomes the new baseline.",
+    description: "用实验经验和原始证据更新 Harness 的研究状态，并保存新版本，指导下一轮提出和筛选方案。基线模型由单独的评分规则决定。",
+    descEn: "Use the experimental evidence to update the harness’s versioned research state and guide future proposals and selection. A separate scoring rule determines whether the candidate becomes the new baseline.",
     input: "UpdateInput", output: "UpdateReceipt", key: "apply_update", composable: true,
     methods: [
       {name: "Context Memory", value: "context_memory", note: "将事实、反思或可复用做法存为带来源的记忆，供后续检索。", noteEn: "Store facts, reflections or procedures with their sources for future retrieval.", papers: ["VirtualMLE", "EvoRec", "RecHarness"], counted: true},

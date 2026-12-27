@@ -24,9 +24,9 @@
 .gs-resource,#gs-edit{color:#28644f;font-size:12px;gap:6px;padding-inline:10px}
 .gs-resource .ico{height:16px;width:16px;stroke-width:2.5}
 #gs-edit{color:var(--rust);justify-content:start;font-size:13px}
-.gs-detail{min-width:0;padding:var(--pad) calc(var(--pad) + 4px) 15px}
-.gs-detail h3,.gs-example h3{font-size:19px;line-height:1.35;font-weight:650;letter-spacing:-.025em}
-.gs-detail p,.gs-example p{font-size:14px;color:var(--text);line-height:1.7;margin:8px 0;text-wrap:pretty}
+.gs-detail{container:guide-detail / inline-size;min-width:0;padding:var(--pad) calc(var(--pad) + 4px) 15px}
+.gs-detail h3{font-size:19px;line-height:1.35;font-weight:650;letter-spacing:-.025em}
+.gs-detail p{font-size:14px;color:var(--text);line-height:1.7;margin:8px 0;text-wrap:pretty;overflow-wrap:anywhere}
 .gs-toggle{width:max-content;border-radius:9px;padding:3px;background:#f6f1ec;gap:2px;margin-top:13px}
 .gs-toggle button{font-size:12px;font-weight:570;padding:6px 12px;min-height:31px;border-radius:7px;color:var(--text)}
 .gs-toggle button[aria-pressed=true]{background:white;box-shadow:0 2px 4px #754e2c17;color:var(--rust)}
@@ -39,7 +39,7 @@
 .gs-files button[aria-pressed=true]{background:#58443f;color:#ffc795}
 #gs-copy{min-height:32px;flex:none;margin-left:auto;font:530 12px "Helvetica Neue","PingFang SC",sans-serif;gap:5px}
 #gs-copy .ico{width:15px}
-.gs-toolbar button:hover,.gs-foot button:hover{color:#ffae80}
+.gs-toolbar button:hover{color:#ffae80}
 #gs-code{font-size:13px;line-height:1.78;overflow:auto;max-height:282px;padding:15px 0;scrollbar-color:#856a65 transparent;scrollbar-width:thin;white-space:pre-wrap}
 .gs-loc{display:flex;padding:0 16px 0 0;gap:16px;overflow-wrap:anywhere}
 .gs-loc span:first-child{width:35px;text-align:right;color:#c3aba1;user-select:none;-webkit-user-select:none;flex:none;font-size:12px}
@@ -50,9 +50,11 @@
 .gs-foot .plain{font-size:12.5px;min-height:33px;color:var(--rust)}
 .gs-foot a{justify-content:start;font-weight:550;color:var(--rust)}
 .gs-foot .ico{width:15px}
-.gs-example{display:grid;grid-template-columns:minmax(0,1fr) minmax(305px,1fr) 19%;align-items:center;gap:4%;padding:21px calc(var(--pad) + 4px);background:linear-gradient(105deg,#fffbf6,#fffdfb);border-top:1px solid var(--line)}
-.gs-example h3{font-size:16px}
-.gs-example p{font-size:12px;margin-bottom:0}
+.gs-example{display:grid;grid-template-columns:minmax(0,1fr) minmax(245px,1.2fr) auto;align-items:center;gap:15px;padding:14px 16px;margin-top:15px;border:1px solid var(--line);border-radius:12px;background:#fffdfb}
+.gs-example-controls strong{font-size:14px;line-height:1.5;font-weight:620}
+.gs-example-controls p{font-size:12px;margin:6px 0 0}
+.gs-example-controls .gs-toggle{margin:0}
+.gs-example-controls .gs-toggle button{padding-inline:9px}
 .gs-record{display:grid;grid-template-columns:1.75fr 1fr 1fr 1fr;min-height:31px;font-size:13px;font-weight:570}
 .gs-record span{justify-content:center;gap:4px}
 .gs-record span:first-child{justify-content:start}
@@ -61,16 +63,30 @@
 .gs-legend{font-size:11.5px;color:var(--text);font-weight:490}
 .gs-hit{color:#236649}.gs-miss{color:var(--rust)}
 .gs-record .ico{width:16px;stroke-width:2.4}
-.gs-score{flex-direction:column;gap:5px;border-left:1px solid var(--line);text-align:center;padding:7px 0}
+.gs-score{flex-direction:column;gap:5px;border-left:1px solid var(--line);text-align:center;padding:7px 0 7px 15px}
 .gs-score small,.gs-score span{font-size:12px;color:var(--text)}
-.gs-score strong{font-size:30px;font-weight:630;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.gs-score strong{font-size:26px;font-weight:630;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+@container guide-detail (max-width:610px){
+ .gs-example{grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:12px}
+ .gs-predictions{grid-column:1/-1;grid-row:2}
+ .gs-score{padding:0 0 0 12px}
+ .gs-score strong{font-size:22px}
+}
+@container guide-detail (max-width:335px){
+ .gs-example{padding:10px 8px;gap:7px}
+ .gs-example-controls .gs-toggle button{padding:5px 6px;font-size:11px}
+ .gs-record{font-size:12px}
+ .gs-record i{width:21px;line-height:21px}
+ .gs-score{padding-left:8px}
+ .gs-score strong{font-size:20px}
+ .gs-score small,.gs-score span{font-size:11px}
+}
 @media(max-width:1000px){
  #guide-panel{--pad:18px}
  .gs-aside{padding-inline:10px}
  .gs-index button{gap:8px;padding:10px 8px;font-size:13.5px}
  .gs-resource{padding:5px;line-height:1.5}.gs-index .ico{width:13px}
- .gs-example{grid-template-columns:1fr 1.2fr 18%;gap:2%}
- .gs-detail p{font-size:13px}
+ .gs-detail>p{font-size:13px}
  .gs-loc{gap:12px}
  #gs-code{font-size:12px}
  .gs-toolbar{gap:6px;padding:0 10px}
@@ -89,7 +105,7 @@
  .gs-head .pill{min-height:34px;padding:0 11px;font-size:12px;gap:4px}
  .gs-detail{padding:14px var(--pad) 9px}
  .gs-detail h3{font-size:17px}
- .gs-detail p{margin:6px 0}
+ .gs-detail>p{margin:6px 0}
  .gs-toggle button{padding:5px 9px}
  .gs-toolbar{font-size:11.5px;min-height:42px}
  .gs-files button{padding:6px 8px;font-size:11px}
@@ -98,15 +114,11 @@
  .gs-loc span:first-child{width:23px;font-size:11px}
  #gs-edit{font-size:12px;padding-inline:0}
  .gs-resource{padding:0}
- .gs-example{padding:18px var(--pad);grid-template-columns:minmax(0,1fr) auto;gap:12px}
- .gs-example h3{font-size:15px}
- .gs-predictions{grid-column:1/-1;grid-row:2}
- .gs-score{padding-left:14px}
- .gs-score strong{font-size:23px}
- .gs-example-controls .gs-toggle{margin-top:8px}
 }
 @media(max-width:560px){
- .gs-head .ico,.gs-paths span,.gs-toolbar>.ico{display:none}
+ .gs-head .ico,.gs-toolbar>.ico{display:none}
+ .gs-paths [data-gs-path="1"]{flex-direction:column;gap:3px}
+ .gs-paths span{padding:2px 5px}
  .gs-toolbar:has(.gs-files){flex-wrap:wrap;justify-content:space-between;padding:6px 8px;gap:2px}
  .gs-files{flex-wrap:wrap;gap:1px}
  .gs-files button{padding:6px}
@@ -119,7 +131,4 @@
  .gs-paths{gap:10px}
  .gs-paths button{font-size:12px}
  .gs-index button{padding:7px;font-size:12px;gap:6px}
- .gs-example-controls .gs-toggle button{padding:5px 6px;font-size:11px}
- .gs-score{padding-left:10px}
- .gs-score strong{font-size:21px}
 }

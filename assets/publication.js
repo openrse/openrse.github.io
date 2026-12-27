@@ -15,7 +15,7 @@
   let ctx, page=0, zoom=false;
   function display(){
     const {tr,icon}=ctx;
-    const names=[tr('摘要与 13 步流程','Overview and workflow'),tr('双循环与接口','Evolution and interfaces'),tr('六任务验证结果','Six-task validation')];
+    const names=[tr('摘要与研究流程','Abstract and workflow'),tr('双循环与接口','Dual loop and interfaces'),tr('实验结果','Experimental results')];
     const caption=names[page]||title;
     q('reader-count').textContent=(page+1)+' / '+files.pages.length;
     q('reader-sub').textContent=caption;
@@ -64,7 +64,7 @@
     ctx=ui;
     const {tr,icon,esc,copy}=ui;
     const preview=tr('预览手稿节选','Preview excerpt');
-    const intro=tr('OpenRSE 把推荐系统的研究过程分成 13 个步骤。研究者可以替换和组合 28 种内置方法，在六个公开任务上比较研究策略，同时独立核查代码是否实现了预期改动。','OpenRSE divides recommendation research into 13 steps. Researchers can swap and combine 28 built-in methods, compare strategies across six public tasks and check whether the code implements the intended change.');
+    const intro=tr('论文介绍了如何用 OpenRSE 构建和扩展研究智能体，在相同条件下比较研究策略，并核查代码是否实现了预期改动。','The paper shows how to build and extend research agents with OpenRSE, compare strategies under the same conditions and verify that code changes match their intent.');
     card.innerHTML=`<button class="pub-cover" id="show-reader" aria-label="${preview}">
         <span class="pub-stack"><img loading="lazy" width="1152" height="1491" src="${files.pages[0]}" alt="${title}"></span>
         <span class="pub-eye">${icon('zoom')}${tr('英文节选 · '+files.pages.length+' 页','English excerpt · '+files.pages.length+' pages')}</span>
@@ -76,7 +76,7 @@
         <p class="pub-intro">${intro}</p>
         <div class="pub-links">
           <button class="pill night" id="read-paper">${icon('file')}${preview}</button>
-          <a class="pill" id="pdf-file" href="${files.paper}" download="OpenRSE-excerpt.pdf">${icon('download')}${tr('下载节选 PDF','Download PDF')}</a>
+          <a class="pill" id="pdf-file" href="${files.paper}" download="OpenRSE-excerpt.pdf">${icon('download')}${tr('下载节选 PDF','Excerpt PDF')}</a>
           <a class="plain" href="https://github.com/openrse/OpenRSE" target="_blank" rel="noopener noreferrer">${icon('github')}GitHub${icon('external')}</a>
         </div>
         <div class="pub-citation">
