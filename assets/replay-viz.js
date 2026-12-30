@@ -22,12 +22,12 @@
         <b>${en?'Train':'训练'}</b>
       </div>
       <div><strong>checkpoint.pt</strong><code>num_blocks = 3</code></div>
-      <span>${icon('check')}${en?'Saved depth matches the plan':'检查点与计划一致，均为 3 层'}</span>
+      <span>${icon('check')}${en?'Checkpoint matches the plan (3 blocks)':'检查点与计划一致，均为 3 层'}</span>
     </div>`;
   }
 
   function ranking(en, rank) {
-    const prompt = en ? 'Target rank for user A' : '选择用户 A 的目标商品排名';
+    const prompt = en ? 'Set the rank for User A’s item' : '选择用户 A 的目标商品排名';
     const buttons = Array.from({length: 10}, (_, i) => {
       const r = i + 1, h = 36 * gain(r);
       const label = en ? 'Rank ' + r : '第 ' + r + ' 名';
@@ -40,7 +40,7 @@
     return `<div class="rv-ranking" role="group" aria-label="${prompt}">
       <div class="rv-prompt">
         <span>${prompt}</span>
-        <button type="button" class="rv-miss" data-rank="0" aria-pressed="${rank===0}">${en?'Miss top 10':'未进前 10'}</button>
+        <button type="button" class="rv-miss" data-rank="0" aria-pressed="${rank===0}">${en?'Outside top 10':'未进前 10'}</button>
       </div>
       <div class="rv-choices">${buttons}</div>
       <div class="rv-metric" aria-live="polite" aria-atomic="true">
@@ -58,7 +58,7 @@
       <td>${score.toFixed(4)}</td></tr>`;
     return `<table class="rv-analysis">
       <thead><tr><th scope="col">${en?'Target rank':'目标排名'}</th><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th><th scope="col">NDCG@10</th></tr></thead>
-      <tbody>${row(en?'4 blocks':'4 层基线',baseline,before)}${row(en?'3 blocks':'3 层候选',candidate,after)}</tbody>
+      <tbody>${row(en?'4-block baseline':'4 层基线',baseline,before)}${row(en?'3-block candidate':'3 层候选',candidate,after)}</tbody>
     </table>`;
   }
   window.replayViz = {compare, checkpoint, ranking, analysis};

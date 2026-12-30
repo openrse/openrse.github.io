@@ -60,12 +60,12 @@
   function stops(){
     const {tr}=ui;
     return [
-      [3,'compass',tr('提出方案','Propose'),tr('Agent 结合研究目标和 Harness 中积累的经验，提出可以通过实验检验的模型改进方案。','The agent draws on the research goal and the harness’s memory to propose a testable change to the model.')],
-      [7,'code',tr('执行实验','Run trial'),tr('按计划实现改动并运行实验，检查实际行为是否符合预期。','Implement the proposed change, run the experiment and check that it works as intended.')],
-      [10,'chart',tr('评测与分析','Evaluate'),tr('在相同条件下比较候选方案与当前基线。只有正式验证指标的提升超过预设阈值，候选方案才会成为下一轮基线。','Compare the candidate with the current baseline under the same conditions. It becomes the next baseline only if the gain on the formal validation metric exceeds the required margin.')],
-      [11,'db',tr('收集反馈','Collect'),tr('从评测结果和执行记录中选出有助于判断方案是否有效的证据。','Select evidence from evaluations and run logs to determine whether the idea worked.')],
-      [12,'spark',tr('提炼经验','Distill'),tr('分析哪些改动带来了提升，哪些尝试没有奏效，提炼可复用的经验。','Identify what helped, what failed and which lessons could apply to future experiments.')],
-      [13,'loop',tr('调整策略','Adapt'),tr('即使沿用当前模型，Agent 也能在固定的工作流中更新 Harness 的记忆、研究规则或筛选策略，指导下一轮实验。','Even when the model stays the same, the agent can update the harness’s memory, research rules or selection policy within the fixed workflow. These updates guide the next experiment.')]
+      [3,'compass',tr('提出方案','Propose a change'),tr('Agent 结合研究目标和 Harness 中积累的经验，提出可以通过实验检验的模型改进方案。','The agent uses the research goal and past experience stored in the harness to propose a model improvement it can test.')],
+      [7,'code',tr('执行实验','Experiment'),tr('按计划实现改动并运行实验，检查实际行为是否符合预期。','The agent implements the planned change, runs the experiment and checks whether the model behaves as expected.')],
+      [10,'chart',tr('评测与分析','Evaluate and analyze'),tr('在相同条件下比较候选方案与当前基线。只有正式验证指标的提升超过预设阈值，候选方案才会成为下一轮基线。','The agent compares the candidate with the current baseline under identical conditions. The candidate becomes the next baseline only if its validation score improves by more than the preset threshold.')],
+      [11,'db',tr('收集反馈','Collect feedback'),tr('从评测结果和执行记录中选出有助于判断方案是否有效的证据。','The agent selects evidence from evaluation results and run logs to assess whether the proposed change worked.')],
+      [12,'spark',tr('提炼经验','Distill lessons'),tr('分析哪些改动带来了提升，哪些尝试没有奏效，提炼可复用的经验。','The agent identifies which changes improved performance and which failed, then distills lessons for future experiments.')],
+      [13,'loop',tr('调整策略','Adapt the strategy'),tr('即使沿用当前模型，Agent 也能在固定的工作流中更新 Harness 的记忆、研究规则或筛选策略，指导下一轮实验。','Even if the agent keeps the current model, it can update the harness’s memory, research rules or selection policy to guide the next round. The workflow stays fixed.')]
     ];
   }
   function update(){
@@ -108,17 +108,18 @@
     cancelAnimationFrame(animation);last=0;
     if(enabled && inView && !document.hidden)animation=requestAnimationFrame(tick);
     const control=$('evo-motion');
-    control.innerHTML=icon(enabled?'pause':'play')+ (enabled?tr('暂停动效','Pause motion'):tr('播放动效','Play motion'));
+    control.innerHTML=icon(enabled?'pause':'play')+ (enabled?tr('暂停动效','Pause animation'):tr('播放动效','Play animation'));
     board.classList.toggle('evo-paused',!enabled || !inView || document.hidden);
   }
   function render(ctx){
     ui=ctx;
     const {tr,icon}=ctx;
+    const compactLabels=['Propose','Experiment','Evaluate','Feedback','Distill lessons','Adapt'];
     board.innerHTML=`<div class="evo-scene">
         ${orbit(compact.matches)}
-        <div class="evo-core evo-model">${coreArt(0)}<h3>${tr('推荐模型','Recommender')}</h3><span>${tr('验证改动，择优保留','Test model changes')}</span></div>
-        <div class="evo-core evo-agent">${coreArt(1)}<h3>Harness</h3><span>${tr('积累经验，调整策略','Refine strategies')}</span></div>
-        ${stops().map(([,i,label],k)=>`<button class="evo-stop" data-orbit="${k}" aria-controls="evo-detail">${icon(i)}${label}</button>`).join('')}
+        <div class="evo-core evo-model">${coreArt(0)}<h3>${tr('推荐模型','Recommender')}</h3><span>${tr('验证改动，择优保留','Test changes, keep the best')}</span></div>
+        <div class="evo-core evo-agent">${coreArt(1)}<h3>Harness</h3><span>${tr('积累经验，调整策略','Learn from trials, refine the strategy')}</span></div>
+        ${stops().map(([,i,label],k)=>`<button class="evo-stop" data-orbit="${k}" aria-controls="evo-detail" aria-label="${label}">${icon(i)}${ui.en && compact.matches?compactLabels[k]:label}</button>`).join('')}
       </div>
       <div id="evo-detail" aria-live="polite"></div>`;
     board.onclick=e=>{

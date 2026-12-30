@@ -51,7 +51,7 @@ h1{font-size:clamp(28px,2.65vw,39px);line-height:1.25;letter-spacing:-.035em;fon
 .timer{font:12px var(--mono);color:var(--text);white-space:nowrap}
 #report{margin-left:auto;white-space:nowrap}
 #report .ico{width:16px}
-#report [data-icon=external] .ico{width:13px;color:#977e76}
+#report [data-icon=right] .ico{width:13px;color:#977e76}
 .player{display:grid;grid-template-columns:26% 1fr}
 #stages{padding:14px 15px;border-right:1px solid var(--line);display:grid;align-content:center;grid-auto-rows:43px}
 #stages button{position:relative;justify-content:flex-start;gap:14px;padding:0 14px;color:#786966;font-size:14px;font-weight:510;border-radius:9px;z-index:0}
@@ -228,10 +228,6 @@ dialog::backdrop{background:#27141455;backdrop-filter:blur(4px)}
 dialog p{color:var(--text);line-height:1.7;font-size:14px;margin:14px 0}
 dialog small{font-size:12px;color:#74615a}dialog h2{letter-spacing:-.03em}
 .close{position:absolute;top:13px;right:13px}
-.results{display:flex;gap:8px;margin:20px 0}
-.results div{display:grid;flex:1;text-align:center;font-size:13px;gap:6px;border-radius:10px;padding:14px 0;border:1px solid var(--line);background:white}
-.results div:nth-child(2){background:#e6f4eb;color:#24593c;border-color:#c9e2d5}
-.results b{font-size:22px;letter-spacing:-.025em}
 #manual-copy textarea{display:block;margin-top:20px;width:100%;min-height:220px;font:12px var(--mono)}
 
 
@@ -269,7 +265,7 @@ dialog small{font-size:12px;color:#74615a}dialog h2{letter-spacing:-.03em}
  .mesh{opacity:.76;width:34%;height:72%;top:0}
  .console{border-radius:15px}.console-head{padding:0 15px;height:51px;gap:9px}
  .console-head h2{font-size:15px;gap:6px}.console-head h2 .ico{width:19px}
- #report{font-size:12px;gap:4px}#report [data-icon=external]{display:none}
+ #report{font-size:12px;gap:4px}#report [data-icon=right]{display:none}
  .player{display:block}
  #stages{grid-template-columns:repeat(7,1fr);grid-auto-rows:50px;border-right:none;border-bottom:1px solid var(--line);padding:0 10px}
  #stages button{padding:0;justify-content:center;gap:0}#stages button.on{background:transparent}
@@ -327,7 +323,7 @@ dialog small{font-size:12px;color:#74615a}dialog h2{letter-spacing:-.03em}
  .outputs strong{font-size:12px}
  .timer{display:none}.transport{gap:7px}.transport button{min-width:24px}
  .code-top>span{display:none}
- dialog{padding:27px 18px}.results b{font-size:18px}.results small{font-size:10px}
+ dialog{padding:27px 18px}
 }
 @media(max-width:365px){
  .wrap{width:calc(100% - 24px)}
@@ -379,8 +375,6 @@ dialog small{font-size:12px;color:#74615a}dialog h2{letter-spacing:-.03em}
 /* Main navigation */
 #nav a{white-space:nowrap;position:relative;transition-property:transform}
 #nav [aria-current]{color:var(--rust)}
-#all-results{margin-top:18px;color:var(--rust);gap:5px}
-#all-results .ico{width:15px}
 #playground .runbox{margin-bottom:0}
 #publication{padding-bottom:68px}
 @media(min-width:861px){

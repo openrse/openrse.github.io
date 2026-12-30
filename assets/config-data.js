@@ -15,31 +15,31 @@
     [3, 'generate_proposals', '生成提案', 'Proposal generation', [
       ['evidence_reasoning', '证据推理', 'Evidence reasoning',
         '结合研究目标和已有证据，提出可验证的改动假设。',
-        'Use the goal and available evidence to propose a testable change.'],
+        'Use the research goal and available evidence to form a testable hypothesis about a change.'],
       ['explicit_search', '显式搜索', 'Explicit search',
         '先从代码和证据中构造候选集合，再按固定随机种子抽取方案。',
-        'Build a candidate pool from code and evidence, then sample it with a fixed seed.'],
+        'Use the code and evidence to build a pool of proposals, then sample it with a fixed random seed.'],
       ['learned_generation', '学习式生成', 'Learned generation',
         '第一轮先收集观测。第 13 步更新提案评分器，供后续生成使用。',
-        'Start with observations. Step 13 updates a proposal scorer for later rounds.']
+        'Collect observations in the first round. Step 13 updates the proposal scorer to guide generation in later rounds.']
     ]],
     [4, 'select_proposal', '筛选提案', 'Proposal selection', [
       ['model_estimate', '模型估计', 'Model estimate',
         '由语言模型根据已有证据选择方案，跳过额外试验。',
-        'Use the language model to select a proposal from the evidence without trial runs.'],
-      ['probe_screening', '短测筛选', 'Probe screening',
+        'The language model selects a proposal using existing evidence, without extra trials.'],
+      ['probe_screening', '短测筛选', 'Short probe screening',
         '每轮用相同预算短测两个候选，选出一个正式评测。短测会增加开销。',
-        'Run two equal-budget probes per round, then evaluate the winner formally. Probes add cost.']
+        'Run short trials for two candidates with equal budgets each round. Only the winner gets a full evaluation. Trials add cost.']
     ]],
     [12, 'distill_experience', '经验蒸馏', 'Experience distillation', [
       ['facts_only', '仅记录事实', 'Facts only',
-        '保留实测结果及其依据，跳过模型反思。', 'Keep measured facts and their evidence without model reflection.'],
+        '保留实测结果及其依据，跳过模型反思。', 'Save measured results and supporting evidence. Skip the model’s reflection step.'],
       ['reflective_summary', '反思总结', 'Reflective summary',
-        '根据本轮证据总结经验，写入下一轮可用的上下文。', 'Summarize evidence from this round for use in the next.'],
+        '根据本轮证据总结经验，写入下一轮可用的上下文。', 'Summarize lessons from this round’s evidence and add them to the next round’s context.'],
       ['reusable_methods', '可复用方法', 'Reusable methods',
-        '记录可复用的做法，同时保留适用条件和支持证据。', 'Extract reusable methods with evidence and applicability conditions.'],
+        '记录可复用的做法，同时保留适用条件和支持证据。', 'Record reusable methods, when they apply and the evidence behind them.'],
       ['combined', '组合三种方法', 'Combine all three',
-        '并行选用事实、反思和可复用方法，合并为同一步的输出。', 'Combine facts, reflections and reusable methods in a single step.']
+        '并行选用事实、反思和可复用方法，合并为同一步的输出。', 'Combine all three methods in one step and merge their outputs.']
     ]]
   ];
   const distillers = ['facts_only', 'reflective_summary', 'reusable_methods'];

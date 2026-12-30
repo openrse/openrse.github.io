@@ -41,10 +41,10 @@
           <img src="assets/logo/openrse_fox.svg" alt="">
           <img src="assets/logo/openrse_wordmark_brown.svg" alt="">
         </div>
-        <h1 id="tagline" data-en="Build agents that improve recommenders">接入你的推荐算法，进化交给 Agent</h1>
+        <h1 id="tagline" data-en="Plug in your recommender. Let the agent improve it.">接入你的推荐算法，进化交给 Agent</h1>
         <p data-en="OpenRSE makes it easier to build your own RSE-Agent.">让你更轻松地构建自己的 RSE-Agent。</p>
         <div class="hero-links">
-          <button type="button" id="hero-paper" class="pill hot" aria-haspopup="dialog" aria-controls="reader"><span data-icon="file"></span><span data-en="Paper preview">预览手稿</span><span data-icon="external"></span></button>
+          <button type="button" id="hero-paper" class="pill hot" aria-haspopup="dialog" aria-controls="reader"><span data-icon="file"></span><span data-en="Preview draft">预览手稿</span><span data-icon="external"></span></button>
           <a class="pill night" href="https://github.com/openrse/OpenRSE" target="_blank" rel="noopener noreferrer"><span data-icon="github"></span>GitHub</a>
           <a class="pill hero-hf" href="https://huggingface.co/datasets/Ray0311/AutoRSE" target="_blank" rel="noopener noreferrer" title="AutoRSE · Ray0311/AutoRSE"><span aria-hidden="true">🤗</span>Hugging Face</a>
         </div>
@@ -54,7 +54,7 @@
       <section id="replay" class="console" aria-labelledby="replayTitle">
         <div class="console-head">
           <h2 id="replayTitle"><span data-icon="activity"></span><span data-en="Experiment demo">实验演示</span></h2>
-          <button id="report" class="plain"><span data-icon="chart"></span><span data-en="Paper results">论文数据</span><span data-icon="external"></span></button>
+          <button id="report" class="plain" aria-controls="benchmark"><span data-icon="chart"></span><span data-en="Paper results">论文数据</span><span data-icon="right"></span></button>
         </div>
         <div class="player">
           <div id="stages"></div>
@@ -77,9 +77,9 @@
       <section id="evolution" class="chapter" aria-labelledby="evoTitle">
         <div class="section-heading">
           <div>
-            <span class="kicker" data-en="Co-Evolution">Model–Harness Co-Evolution</span>
-            <h2 id="evoTitle" data-en="How the model and harness evolve together">推荐模型与 Harness 共同进化</h2>
-            <p data-en="The harness guides the agent as it proposes and tests changes to the recommender. The agent uses the results to update the harness’s memory and research strategies.">Harness 引导 Agent 提出并验证模型改进方案。Agent 再根据实验反馈更新 Harness 中的记忆和研究策略。</p>
+            <span class="kicker">Model–Harness Co-Evolution</span>
+            <h2 id="evoTitle" data-en="The recommender and the harness co-evolve">推荐模型与 Harness 共同进化</h2>
+            <p data-en="The harness guides the agent as it proposes and tests improvements to the recommender. The agent then uses feedback from the experiments to update the harness’s memory and research strategies.">Harness 引导 Agent 提出并验证模型改进方案。Agent 再根据实验反馈更新 Harness 中的记忆和研究策略。</p>
           </div>
           <button id="evo-motion" class="pill"></button>
         </div>
@@ -89,8 +89,8 @@
         <div class="section-heading">
           <div>
             <span class="kicker">Interactive framework</span>
-            <h2 id="flowTitle" data-en="How the agent runs experiments">研究智能体如何开展实验</h2>
-            <p id="flow-intro" data-en="Select a step to see its inputs, outputs and methods. Check marks show which methods are active in your configuration.">选择步骤，查看输入、输出和可用方法。勾号标出当前配置启用的方法。</p>
+            <h2 id="flowTitle" data-en="How the research agent runs experiments">研究智能体如何开展实验</h2>
+            <p id="flow-intro" data-en="Select a step to see its inputs, outputs and available methods. Check marks identify the methods enabled in your current configuration.">选择步骤，查看输入、输出和可用方法。勾号标出当前配置启用的方法。</p>
           </div>
           <div class="flow-controls">
             <button id="flow-reset" class="reset" data-icon="restart" aria-label="Reset"></button>
@@ -108,7 +108,7 @@
         <div class="section-heading">
           <div>
             <span class="kicker">Method explorer</span>
-            <h2 id="methodsTitle" data-en="Choose methods for your workflow">选择方法，定制工作流</h2>
+            <h2 id="methodsTitle" data-en="Choose methods to customize your workflow">选择方法，定制工作流</h2>
             <p data-en="Combine built-in methods to suit your research goals, or register your own strategies in OpenRSE.">按研究目标组合内置方法，或在 OpenRSE 中注册自己的策略。</p>
           </div>
         </div>
@@ -117,14 +117,14 @@
       <section id="playground" class="chapter" aria-labelledby="pgTitle">
         <div class="section-heading">
           <div>
-            <span class="kicker">Configuration playground</span>
-            <h2 id="pgTitle" data-en="Build your own agent">构建你的研究智能体</h2>
+            <span class="kicker">Agent configurator</span>
+            <h2 id="pgTitle" data-en="Build your research agent">构建你的研究智能体</h2>
             <p>
               <span data-en="Start with a built-in task template, choose research strategies for your agent and export the YAML configuration.">从内置任务模板开始，为 Agent 选择研究策略并导出 YAML 配置。</span>
               <button type="button" class="plain" id="to-custom-guide" aria-controls="guide-panel"><span data-en="Connect your own task">接入自己的任务</span><span data-icon="right"></span></button>
             </p>
           </div>
-          <button id="defaults" class="pill"><span data-icon="restart"></span><span data-en="Reset methods">恢复任务默认值</span></button>
+          <button id="defaults" class="pill"><span data-icon="restart"></span><span data-en="Restore task defaults">恢复任务默认值</span></button>
         </div>
         <div class="task-choices" id="taskbar" role="group" aria-label="Task"></div>
         <div class="config-grid">
@@ -141,9 +141,9 @@
         </div>
         <div class="runbox">
           <div>
-            <h3 data-en="Preview your plan locally">在本地预览实验计划</h3>
+            <h3 data-en="Preview the experiment plan locally">在本地预览实验计划</h3>
             <p id="instruction"></p>
-            <button class="plain" id="to-guide"><span data-en="Follow the setup guide">查看安装与运行步骤</span><span data-icon="right"></span></button>
+            <button class="plain" id="to-guide"><span data-en="See setup and run instructions">查看安装与运行步骤</span><span data-icon="right"></span></button>
           </div>
           <div class="shell"><code id="command"></code><button id="copy-command" data-icon="copy"></button></div>
         </div>
@@ -151,19 +151,44 @@
       <section id="benchmark" class="chapter" aria-labelledby="benchTitle">
         <div class="section-heading">
           <div>
-            <span class="kicker">Interactive benchmark</span>
-            <h2 id="benchTitle" data-en="Experimental results and resource use">实验结果与资源开销</h2>
-            <p data-en="Compare validation scores across rounds for each task in the paper to see which changes were worth keeping.">按任务查看论文中的验证结果，对比各轮表现，判断哪些改动值得保留。</p>
+            <span class="kicker">Experimental results</span>
+            <h2 id="benchTitle" data-en="Results across tasks">跨任务实验结果</h2>
+            <p data-en="With one shared configuration, the mean best validation score exceeded the baseline on all six tasks.">在同一套配置下，六项任务的平均最佳验证得分均高于基线。</p>
           </div>
           <button id="bench-export" class="pill"><span data-icon="download"></span><span data-en="Download CSV">下载 CSV</span></button>
         </div>
-        <div id="bench-browser"></div>
+        <div class="or-panel">
+          <div class="or-main">
+            <div class="or-trace" id="study-trace" aria-live="polite" aria-atomic="true"></div>
+            <div class="or-table" id="study-tasks" role="group"></div>
+          </div>
+          <details class="or-settings">
+            <summary>
+              <span data-en="Cumulative best validation score · Mean ± SD across 3 runs">累计最佳验证得分 · 3 次运行的均值 ± 标准差</span>
+              <span class="or-more"><span data-en="Evaluation setup">评测设置</span><span data-icon="down"></span></span>
+            </summary>
+            <div class="or-info">
+              <p data-en="For each run, we take the highest validation score through rounds 2, 4 and 6. The chart shows the mean and standard deviation across three runs at each checkpoint. The table compares the mean through round 6 with each task’s own baseline.">每次运行分别取截至第 2、4、6 轮的最高验证得分，再对三次运行求均值和标准差。表中列出截至第 6 轮的均值及其与该任务基线的差值。</p>
+              <p data-en="In the main experiment, the agent generates two proposals per round and the language model selects one. TIGER retrains for two epochs with a beam size of 30. OneTrans uses the first 204,800 validation records.">主实验每轮生成两个提案，由模型筛选。TIGER 重新训练两个 epoch，束宽为 30。OneTrans 使用验证集前 204,800 条样本。</p>
+              <p data-en="The configurator provides two-round examples. Its TIGER template uses a fixed checkpoint. Increasing the round count alone won’t reproduce the main experiment.">上方配置器提供两轮示例，其中 TIGER 使用固定权重。仅调整轮数无法复现主实验。</p>
+              <p>OpenRSE · <span data-en="Table 2">表 2</span> · <span id="study-model"></span></p>
+            </div>
+          </details>
+        </div>
+        <details id="coverage" class="or-coverage">
+          <summary><span data-icon="chev"></span><span data-en="Supplementary experiment · Two-round validation of all 28 built-in methods">补充实验 · 28 种内置方法的两轮覆盖验证</span></summary>
+          <div class="coverage-head">
+            <p data-en="Appendix B tests all 28 methods across six tasks. The scores below are for individual candidates in each round. The configurations and baselines differ from those in the main experiment.">附录 B 将 28 种方法分配到六项任务上，验证它们能否完整运行。这里展示两轮候选的实际得分，基线和配置与主实验不同。</p>
+            <button id="coverage-export" class="pill"><span data-icon="download"></span><span data-en="Export this view">导出下方数据</span></button>
+          </div>
+          <div id="bench-browser"></div>
+        </details>
       </section>
       <section id="guide" class="chapter" aria-labelledby="guide-title">
         <div class="section-heading">
           <div>
             <span class="kicker">Bring your own recommender</span>
-            <h2 id="guide-title" data-en="Connect your recommender">接入你的推荐算法</h2>
+            <h2 id="guide-title" data-en="Connect your own recommender">接入你的推荐算法</h2>
             <p data-en="Use a task adapter to connect your own algorithm, or run a built-in task with the configuration you exported.">通过任务适配器接入自己的算法，或用导出的配置运行内置任务。</p>
           </div>
         </div>
@@ -173,7 +198,7 @@
         <div class="section-heading">
           <div>
             <span class="kicker">Paper &amp; citation</span>
-            <h2 id="paper-title" data-en="Read and cite OpenRSE">论文与引用</h2>
+            <h2 id="paper-title" data-en="Paper and citation">论文与引用</h2>
           </div>
         </div>
         <article id="paper-card"></article>
@@ -188,7 +213,6 @@
       <a href="#top"><span data-en="Back to top">回到顶部</span><span data-icon="up"></span></a>
     </div>
   </footer>
-  <dialog id="paper"></dialog>
   <dialog id="reader" aria-labelledby="reader-title"></dialog>
   <dialog id="manual-copy"></dialog>
   <div id="notice" role="status" aria-live="polite"></div>
