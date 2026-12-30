@@ -40,6 +40,8 @@ const glyphs = {
 const icon = key => `<svg aria-hidden="true" class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${glyphs[key][0]==='<'?glyphs[key]:`<path d="${glyphs[key]}"/>`}</svg>`;
 const label=(id,t)=>{$(id).title=t;$(id).setAttribute('aria-label',t)};
 $$('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
+const description=document.querySelector('meta[name="description"]');
+const chineseDescription=description.content;
 const fixedText=$$('[data-en]').map(el=>[el,el.textContent,el.dataset.en]);
 function navigation(){
   const nav=$('nav'), menu=$('menu');
@@ -57,10 +59,20 @@ function navigation(){
   menu.onclick=()=>toggle(!nav.classList.contains('open'));
   document.addEventListener('click',e=>{if(!e.composedPath().includes(menu))toggle(false)});
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&nav.classList.contains('open')){toggle(false);menu.focus()}});
+  // Translation changes the heights of earlier sections. Keep the same part
+  // of the page under the sticky header, even when switching mid-experiment.
+  function readingAnchor(){
+    const top=document.querySelector('.mast').getBoundingClientRect().bottom;
+    if(scrollY+innerHeight>=document.documentElement.scrollHeight-2)return $('publication');
+    return $$('#replay,.chapter,#evo-board,#inspector,#method-browser,#taskbar,#study-trace,#coverage,#guide-panel')
+      .reverse().find(el=>el.getBoundingClientRect().top<=top+38);
+  }
   $('language').onclick=()=>{
+    const anchor=readingAnchor(),before=anchor?.getBoundingClientRect().top;
     en=!en;
     try{const url=new URL(location.href);if(en)url.searchParams.set('lang','en');else url.searchParams.delete('lang');history.replaceState(null,'',url)}catch{}
     localize();
+    if(anchor)window.scrollBy({top:anchor.getBoundingClientRect().top-before,behavior:'instant'});
     highlight();
   };
   // Quiet contour lines around the original fox and wordmark.
@@ -113,7 +125,7 @@ function modelArt(change,baselineRank){
  let content;
  if(change){
    content=chipStack(4,135,'neutral')+chipStack(3,425)+`<g fill="none" stroke="#c45a2d" stroke-width="2"><path class="stream" d="M208 71H351"/><path d="M341 64l10 7-10 7"/><path d="M370 46l55-25 55 25-55 25Z" stroke-width="1.1" opacity=".65" stroke-dasharray="4 4"/></g>
-   <text x="280" y="55" font-family="monospace">num_blocks</text><text x="135" y="149">${tr('基线 · 4 层','Baseline · 4 blocks')}</text><text x="425" y="149" fill="#ad4118">${tr('候选 · 3 层','Trial · 3 blocks')}</text>`;
+   <text x="280" y="55" font-family="monospace">num_blocks</text><text x="135" y="149">${tr('基线 · 4 层','Baseline · 4 blocks')}</text><text x="425" y="149" fill="#ad4118">${tr('候选 · 3 层','Candidate · 3 blocks')}</text>`;
  }else{
    const c=['#608b81','#956853','#e2964f','#da6031'];
    const paths=c.map((color,i)=>{
@@ -130,7 +142,7 @@ function modelArt(change,baselineRank){
     <rect x="427" y="6" width="111" height="121" rx="12" fill="white" stroke="#dbc6b7"/>${rows}
     <text x="74" y="149">${tr('用户 A 的历史','User A’s history')}</text><text x="275" y="149">${tr('4 层 HSTU','4-block HSTU')}</text><text x="482" y="149">Top 10</text>`;
  }
- const alt=change?tr('HSTU 从 4 层改为 3 层','HSTU depth changes from 4 to 3 blocks'):tr(`4 层 HSTU 将用户 A 的目标商品排在第 ${baselineRank} 名`,`Four-block HSTU ranks user A’s target at #${baselineRank}`);
+ const alt=change?tr('HSTU 从 4 层改为 3 层','HSTU goes from 4 blocks to 3'):tr(`4 层 HSTU 将用户 A 的目标商品排在第 ${baselineRank} 名`,`The four-block HSTU model ranks User A’s target item at #${baselineRank}`);
  return `<svg viewBox="0 0 560 158" class="architecture" role="img" aria-label="${alt}"><defs><linearGradient id="chip-top" x1="0" x2="0.25" y1="0" y2="1"><stop stop-color="#ffddc1"/><stop offset="1" stop-color="#ffa36a"/></linearGradient></defs><g font-size="15" fill="#704a37" font-weight="600" text-anchor="middle">${content}</g></svg>`;
 }
 let rank=3, seconds=0, scene=-1, rate=1, run=!motion.matches, visible=true, last=time();
@@ -140,15 +152,15 @@ const sceneIcons=['layers','branch','code','check','sliders','chart','loop'];
 function tracks(){
  const {before,after,delta,baseline}=window.replayViz.compare(rank);
  const direction=delta>0?tr('提高','increases by'):tr('降低','decreases by');
- const result=delta===0?tr('平均得分不变','The mean score is unchanged'):tr(`平均得分${direction} ${Math.abs(delta).toFixed(4)}`,`Mean score ${direction} ${Math.abs(delta).toFixed(4)}`);
+ const result=delta===0?tr('平均得分不变','The mean score is unchanged'):tr(`平均得分${direction} ${Math.abs(delta).toFixed(4)}`,`The mean score ${direction} ${Math.abs(delta).toFixed(4)}`);
  return [
- [1,2,tr('分析基线','Inspect baseline'),tr('目标商品排在第几位？','Where does the target item rank?'),tr(`根据用户 A 的交互历史，4 层 HSTU 把下一次交互的商品排在第 ${baseline[0]} 名。图中橙色条标出了它的位置。`,`The four-block HSTU ranks user A’s next item at #${baseline[0]}. The orange bar marks its position in the top ten.`)],
- [3,5,tr('提出假设','Form a hypothesis'),tr('减少一层能改善排序吗？','Would one fewer block improve ranking?'),tr('计划只把 HSTU 从 4 层改成 3 层，保持随机种子、验证集和评分规则不变。','Test three blocks instead of four. Keep the same random seed, validation split and scoring rule.')],
- [6,7,tr('修改代码','Edit code'),tr('只修改模型层数','Change only the block count'),tr('在 model.json 中将 num_blocks 从 4 改为 3，核对改动是否符合实验计划。','Set num_blocks to 3 in model.json. Check the diff against the plan before training.')],
- [8,8,tr('训练并验证','Train and verify'),tr('训练实际用了几层？','How many blocks did training use?'),tr('训练后，从 checkpoint.pt 的 model_config 中读出 num_blocks，与计划的 3 层核对。','After training, read num_blocks from model_config in checkpoint.pt and compare it with the planned depth.')],
- [9,9,tr('固定协议评测','Score the ranking'),tr('改变排名，看看得分','Try a different rank'),tr('为 3 层候选选择一个排名。目标商品越靠前，用户 A 的得分越高。未进前 10 得 0 分。','Pick a rank for the three-block model. Earlier hits score more. A miss in the top ten scores zero.')],
- [10,10,tr('分析结果','Analyze results'),result,tr('表中是三位模拟用户的目标排名。只改变 A 的排名，计算三人的平均 NDCG@10。','These are target ranks for three simulated users. Only A’s rank changes. NDCG@10 averages their scores.')],
- [11,13,tr('更新经验','Update memory'),tr('下一轮用哪个模型？','Which model starts the next round?'),tr(`本例要求得分严格提高。${after.toFixed(4)} ${delta>0?'高于':delta<0?'低于':'等于'} ${before.toFixed(4)}，${delta>0?'改用 3 层候选':'保留 4 层基线'}，同时记录本次实验。`,`Promotion requires a gain. ${after.toFixed(4)} ${delta>0?'beats':delta<0?'falls below':'ties'} ${before.toFixed(4)}. ${delta>0?'Use three blocks':'Keep four blocks'} and record the outcome.`)]
+ [1,2,tr('分析基线','Analyze the baseline'),tr('目标商品排在第几位？','Where does the target item rank?'),tr(`根据用户 A 的交互历史，4 层 HSTU 把下一次交互的商品排在第 ${baseline[0]} 名。图中橙色条标出了它的位置。`,`Using User A’s history, the four-block HSTU model ranks their next item at #${baseline[0]}. The orange bar marks its position.`)],
+ [3,5,tr('提出假设','Form a hypothesis'),tr('减少一层能改善排序吗？','Can removing one block improve the ranking?'),tr('计划只把 HSTU 从 4 层改成 3 层，保持随机种子、验证集和评分规则不变。','The plan reduces HSTU from four blocks to three, keeping the random seed, validation set and scoring rule fixed.')],
+ [6,7,tr('修改代码','Edit code'),tr('只修改模型层数','Change only the number of blocks'),tr('在 model.json 中将 num_blocks 从 4 改为 3，核对改动是否符合实验计划。','Change num_blocks from 4 to 3 in model.json, then check that the edit matches the experiment plan.')],
+ [8,8,tr('训练并验证','Train and verify'),tr('训练实际用了几层？','How many blocks did training use?'),tr('训练后，从 checkpoint.pt 的 model_config 中读出 num_blocks，与计划的 3 层核对。','After training, open checkpoint.pt and check that num_blocks in model_config is 3, as planned.')],
+ [9,9,tr('固定协议评测','Fixed-protocol evaluation'),tr('改变排名，看看得分','Change the rank to see the score'),tr('为 3 层候选选择一个排名。目标商品越靠前，用户 A 的得分越高。未进前 10 得 0 分。','Set the target item’s rank for the three-block candidate. A higher rank raises User A’s score. Items outside the top 10 score zero.')],
+ [10,10,tr('分析结果','Analyze results'),result,tr('表中是三位模拟用户的目标排名。只改变 A 的排名，计算三人的平均 NDCG@10。','The table shows target item ranks for three simulated users. Only User A’s rank changes. We average NDCG@10 across all three.')],
+ [11,13,tr('更新经验','Update memory'),tr('下一轮用哪个模型？','Which model starts the next round?'),tr(`本例要求得分严格提高。${after.toFixed(4)} ${delta>0?'高于':delta<0?'低于':'等于'} ${before.toFixed(4)}，${delta>0?'改用 3 层候选':'保留 4 层基线'}，同时记录本次实验。`,`In this example, only a higher score wins. Since ${after.toFixed(4)} ${delta>0?'exceeds':delta<0?'is below':'equals'} ${before.toFixed(4)}, ${delta>0?'use the three-block candidate':'keep the four-block baseline'} and record the result.`)]
  ];
 }
 function artwork(i){
@@ -159,9 +171,9 @@ function artwork(i){
  if(i===4)return viz.ranking(en,rank);
  if(i===5)return viz.analysis(en,result);
  const promote=result.delta>0;
- const memory=promote?tr('减层后得分提高','Fewer blocks helped'):result.delta<0?tr('减层后得分回落','Fewer blocks hurt'):tr('减层后得分持平','No change in score');
+ const memory=promote?tr('减层后得分提高','One fewer block raised the score'):result.delta<0?tr('减层后得分回落','One fewer block lowered the score'):tr('减层后得分持平','One fewer block gave the same score');
  const items=[
- ['branch',tr('下一轮基线','Next baseline'),promote?tr('改用 3 层模型','Use 3 blocks'):tr('保留 4 层模型','Keep 4 blocks')],
+ ['branch',tr('下一轮基线','Next round’s baseline'),promote?tr('改用 3 层模型','Use the 3-block model'):tr('保留 4 层模型','Keep the 4-block model')],
  ['loop',tr('研究记忆','Research memory'),memory]
  ];
  return `<div class="outputs o6">${items.map(([ic,title,item])=>`<div>${icon(ic)}<strong>${title}</strong><span>${item}</span></div>`).join('')}</div>`;
@@ -190,6 +202,10 @@ function progress(){
  $('prev').disabled=seconds<.01;
  $('next').disabled=seconds>=18;
 }
+function updateRate(){
+ $('rate').textContent=rate+'×';
+ label('rate',tr('切换倍速','Change playback speed')+' · '+rate+'×');
+}
 function playButton(){
  $('play').innerHTML=icon(run?'pause':seconds>=21?'restart':'play');
  label('play',run?tr('暂停','Pause'):seconds>=21?tr('重新播放','Play again'):tr('播放','Play'));
@@ -209,7 +225,7 @@ function player(){
  $('prev').onclick=()=>seek((scene-1)*3);
  $('next').onclick=()=>seek((scene+1)*3);
  $('replay-again').onclick=()=>seek(0,true);
- $('rate').onclick=()=>{rate=({1:1.5,1.5:2,2:.5,.5:1})[rate];$('rate').textContent=rate+'×'};
+ $('rate').onclick=()=>{rate=({1:1.5,1.5:2,2:.5,.5:1})[rate];updateRate()};
  $('seek').oninput=e=>seek(+e.target.value);
  $('stages').onclick=e=>{const b=e.target.closest('[data-scene]');if(b)seek(+b.dataset.scene*3)};
  $('frame').onclick=e=>{
@@ -230,18 +246,7 @@ function player(){
  },50);
  $('report').onclick=()=>{
    seek(seconds);
-   const d=$('paper');
-   const h=window.RSEBenchData.tasks.find(t=>t.id==='hstu');
-   d.innerHTML=`<button class="close" aria-label="Close">${icon('close')}</button>
-   <span class="kicker">HSTU · Amazon Beauty</span>
-   <h2>${tr('论文中的两轮验证','Two validation rounds')}</h2>
-   <p>${tr('按同一协议，在 Amazon Beauty 全库验证集上比较基线与两轮候选。下列分数来自论文中的实际实验，与演示中的层数调整无对应关系。','The baseline and both candidates use the same full-catalog validation protocol. These measurements come from the manuscript and are independent of the depth-change illustration.')}</p>
-   <div class="results">${[tr('基线','Baseline'),tr('第一轮','Round 1'),tr('第二轮','Round 2')].map((n,i)=>`<div><span>${n}</span><b>${h.values[i].toFixed(4)}</b><small>${h.metric}</small></div>`).join('')}</div>
-   <p>${tr(`两轮合计用时 ${h.minutes} 分钟，调用模型 ${h.calls} 次，消耗约 ${h.tokens}M token。正式检查通过 ${h.checks[0]} 次。`,`The run took ${h.minutes} minutes, with ${h.calls} model calls and about ${h.tokens}M tokens. ${h.checks[0]} formal checks passed.`)}</p>
-   <small>${tr('六任务公开验证表','Source · Public validation across six tasks')} · ${window.RSEBenchData.run}</small>
-   <button class="plain" id="all-results">${tr('查看全部实验结果','View all results')}${icon('right')}</button>`;
-   $('all-results').onclick=()=>{d.close();openResults('hstu')};
-   d.querySelector('button').onclick=()=>d.close();d.showModal();
+   openResults('hstu');
  };
  $$('dialog').forEach(d=>d.addEventListener('click',e=>{if(e.target===d){const r=d.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close()}}));
 }
@@ -275,7 +280,7 @@ function diagram(){
  $('feedback').innerHTML=`<svg viewBox="0 0 1000 80" preserveAspectRatio="none" aria-hidden="true" fill="none" stroke-width="1.6">
     <path class="rs" stroke="#3f836d" d="M500 0v15q0 9-9 9H210q-9 0-9-9V1m-5 7 5-7 5 7"/>
     <path class="me" stroke="#c05d31" stroke-dasharray="6 4" d="M842 0v44q0 10-10 10H134q-10 0-10-10V1"/><path stroke="#c05d31" d="M119 8l5-7 5 7"/>
-   </svg><span title="${tr('按验证结果选择下一轮的基线模型','Choose the next baseline model using validation results')}">${icon('loop')}${tr('模型进化','Model evolution')}</span><span title="${tr('根据实验反馈更新 Harness 的记忆与策略','Use feedback to update the harness’s memory and strategy')}">${icon('loop')}${tr('Harness 进化','Harness evolution')}</span>`;
+   </svg><span title="${tr('按验证结果选择下一轮的基线模型','Use validation results to select the baseline model for the next round')}">${icon('loop')}${tr('模型进化','Model evolution')}</span><span title="${tr('根据实验反馈更新 Harness 的记忆与策略','Use experimental feedback to update the harness’s memory and strategies')}">${icon('loop')}${tr('Harness 进化','Harness evolution')}</span>`;
  refreshFlow();
 }
 function refreshFlow(){
@@ -299,13 +304,13 @@ function refreshFlow(){
    <div class="io"><span><small>${tr('步骤输入','Step input')}</small><code>${esc(s.input)}</code></span>${icon('right')}<span><small>${tr('步骤输出','Step output')}</small><code>${esc(s.output)}</code></span></div>
    </div>
    <div class="method">
-    <div class="spec-label">${tr('方法与实现','Methods')}${s.composable?`<span>${tr('支持组合','Composable')}</span>`:''}</div>
+    <div class="spec-label">${tr('方法与实现','Methods and implementation')}${s.composable?`<span>${tr('支持组合','Composable')}</span>`:''}</div>
     <div class="choices">${s.methods.map((choice,i)=>`<button data-method="${i}" title="${choice.name}" aria-pressed="${i===method}">${enabled.includes(choice.value)?'<span class="configured" aria-label="'+tr('已配置','Configured')+'">'+icon('check')+'</span>':''}${window.RSEMethods.label(choice,en)}</button>`).join('')}</div>
     <p>${en?m.noteEn:m.note}</p>
     <code class="assign">${s.key}: <b>${enabled.length>1&&enabled.includes(m.value)?'['+enabled.map(key=>key===m.value?'<mark>'+key+'</mark>':key).join(', ')+']':m.value}</b></code>
-    <div class="associated"><small>${m.papers.length?tr('相关工作','Related')+' · '+m.papers.join(' / '):!m.counted?tr('框架基础实现','Framework implementation'):''}</small>
+    <div class="associated"><small>${m.papers.length?tr('相关工作','Related work')+' · '+m.papers.join(' / '):!m.counted?tr('框架基础实现','Built into the framework'):''}</small>
     <div class="flow-targets">${m.counted?`<button id="find-method" class="plain">${tr('在方法库查看','View in library')}${icon('right')}</button>`:''}
-    ${send?`<button id="apply" class="plain">${tr('用于配置','Use in YAML')}${icon('right')}</button>`:''}</div></div>
+    ${send?`<button id="apply" class="plain">${tr('用于配置','Apply to config')}${icon('right')}</button>`:''}</div></div>
    </div>`;
  if(send)$('apply').onclick=()=>applyMethod(step,method);
  if(m.counted)$('find-method').onclick=()=>{
@@ -381,8 +386,8 @@ function refreshCode(highlight=''){
  $('yaml').scrollLeft=0;
  $('yaml').scrollTop=line ? Math.max(0,line.offsetTop-$('yaml').clientHeight/3) : 0;
  $('command').textContent=config.command(task);
- $('instruction').innerHTML=tr('下载后将文件放入仓库的 <code>configs/tasks/</code>。在仓库根目录执行这条命令，仅预览计划，不调用模型或启动训练。','Save the file in <code>configs/tasks/</code>. Run this command from the repository root to preview the plan without model calls or training.');
- $('changed').textContent=diff.length?(diff.length+tr(' 项已调整',' modified')):tr('默认方案','Task defaults');
+ $('instruction').innerHTML=tr('下载后将文件放入仓库的 <code>configs/tasks/</code>。在仓库根目录执行这条命令，仅预览计划，不调用模型或启动训练。','Save the downloaded file in <code>configs/tasks/</code>. Run this command from the repository root to preview the plan without calling a model or starting training.');
+ $('changed').textContent=diff.length?(diff.length+tr(' 项已调整',diff.length===1?' setting changed':' settings changed')):tr('默认方案','Task defaults');
  $('line-count').textContent=lines.length+tr(' 行',' lines');
  window.RSEGuide.sync();
 }
@@ -405,7 +410,7 @@ async function copy(text){
    input.remove();prev?.focus({preventScroll:true});
    if(!ok){
      const dlg=$('manual-copy');
-     dlg.innerHTML=`<button class="close" aria-label="Close">${icon('close')}</button><h3>${tr('请复制下方内容','Copy the selection')}</h3><textarea readonly></textarea>`;
+     dlg.innerHTML=`<button class="close" aria-label="${tr('关闭','Close')}">${icon('close')}</button><h3>${tr('请复制下方内容','Copy the text below')}</h3><textarea readonly></textarea>`;
      const ta=dlg.querySelector('textarea');ta.value=text;
      dlg.querySelector('button').onclick=()=>dlg.close();dlg.showModal();ta.select();return;
    }
@@ -421,9 +426,9 @@ function playground(){
    values=config.defaults(task);
    renderControls();refreshCode();chooseStep(step);
    $('taskbar').querySelector('[aria-pressed=true]').focus({preventScroll:true});
-   toast(tr('已载入该任务的默认方法','Task defaults loaded'));
+   toast(tr('已载入该任务的默认方法','Default methods loaded for this task'));
  };
- $('defaults').onclick=()=>{values=config.defaults(task);renderControls();refreshCode();chooseStep(step);toast(tr('已恢复任务默认值','Task methods reset'))};
+ $('defaults').onclick=()=>{values=config.defaults(task);renderControls();refreshCode();chooseStep(step);toast(tr('已恢复任务默认值','Task defaults restored'))};
  $('copy-yaml').onclick=()=>copy(yaml);
  $('copy-command').onclick=()=>copy(config.command(task));
  $('download').onclick=()=>{
@@ -451,13 +456,14 @@ function openResults(id){
 }
 function localize(){
  document.documentElement.lang=en?'en':'zh-CN';
+ description.content=tr(chineseDescription,'OpenRSE is an open-source framework for building and evaluating recommender systems engineer agents. Connect your own recommender, combine or extend research methods, and use experimental feedback to improve both the model and the research strategy.');
  document.title=tr('OpenRSE · 推荐系统研究智能体','OpenRSE · Recommender Systems Engineer Agents');
  fixedText.forEach(([el,z,e])=>el.textContent=tr(z,e));
  $('language').innerHTML=icon('language')+tr('EN','中文');
  $('nav').setAttribute('aria-label',tr('主导航','Main navigation'));
  $('menu').setAttribute('aria-label',tr('导航菜单','Navigation menu'));
  label('language',tr('Switch to English','切换到中文'));
- label('prev',tr('上一幕','Previous scene'));label('next',tr('下一幕','Next scene'));label('rate',tr('切换倍速','Playback speed'));
+ label('prev',tr('上一幕','Previous scene'));label('next',tr('下一幕','Next scene'));updateRate();
  label('replay-again',tr('从头播放','Restart')); label('seek',tr('演示进度','Playback time'));
  $('taskbar').setAttribute('aria-label',tr('内置任务模板','Built-in task templates'));
  label('flow-reset',tr('返回第一步','Reset to step one'));

@@ -21,6 +21,91 @@
   const rowName=s=>ui.en?ui.steps[s.id-1].en:ui.steps[s.id-1].title;
   const costRow=()=>costId==='total'?totals:byId(costId);
   const aboveBase=round=>tasks.filter(t=>t.values[round]>t.values[0]).length;
+  // The six-round study and the coverage experiment have different baselines.
+  // Keep their selections independent, including across language switches.
+  const study=window.RSEStudy;
+  let selected=study.tasks.find(t=>t.id==='intsr');
+  const gain=t=>t.means.at(-1)-t.baseline;
+
+  function showTask(id){
+    selected=study.tasks.find(t=>t.id===id)||selected;
+    const {tr}=ui;
+    const t=selected;
+    const scores=[t.baseline,...t.means];
+    const labels=[tr('基线','Baseline'),...study.rounds.map(r=>'R'+r)];
+    const increase=gain(t)/t.baseline*100;
+    // Use only the checkpoints reported in the paper. Each task has its own scale.
+    const span=Math.max(...scores)-t.baseline;
+    const points=scores.map((score,i)=>({
+      x:i*100/(scores.length-1), y:span?100-87*(score-t.baseline)/span:100,
+      value:score.toFixed(4), deviation:i?'± '+t.std[i-1].toFixed(4):''
+    }));
+    const line='M'+points.map(p=>p.x+' '+p.y).join(' L');
+    const alt=points.map((p,i)=>labels[i]+' '+p.value+' '+p.deviation).join(', ');
+    $('study-trace').innerHTML=`
+      <div class="or-caption">
+        <div><h3>${t.name}<span class="or-data">${t.dataset}</span></h3><p>${t.metric} ↑</p></div>
+        <div class="or-lift"><strong>${signed(increase,1)}</strong><p>${tr('较基线提升','vs. baseline')}</p></div>
+      </div>
+      <div class="or-plot" role="img" aria-label="${t.name} · ${t.metric} · ${alt}">
+        <div class="or-grid"></div>
+        <svg aria-hidden="true" class="or-path" viewBox="0 0 100 100" preserveAspectRatio="none">
+          <defs><linearGradient id="or-linewash" x1="0" y1="0" x2="0" y2="1">
+            <stop stop-color="currentColor" stop-opacity=".18"/><stop offset="1" stop-color="currentColor" stop-opacity=".015"/>
+          </linearGradient></defs>
+          <path d="${line} L100 100 H0 Z" fill="url(#or-linewash)"/>
+          <path d="${line}" stroke="currentColor" fill="none" stroke-width="2.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+        </svg>
+        ${points.map(({x,y,value,deviation},i)=>{
+          // Raise labels before steep segments so the line stays clear of the SD.
+          const rise=Math.max(12,(y-(points[i+1]?.y??y))*.36+4);
+          return `<span class="or-x" style="left:${x}%">${labels[i]}</span>
+            <div class="or-point" style="top:${y}%;left:${x}%;--rise:${rise}px">
+              <span class="or-score">${value}${deviation?`<small>${deviation}</small>`:''}</span>
+            </div>`;
+        }).join('')}
+      </div>`;
+    $('study-tasks').querySelectorAll('[data-result]').forEach(b=>
+      b.setAttribute('aria-pressed',String(b.dataset.result===selected.id)));
+  }
+
+  function renderStudy(){
+    const {tr}=ui;
+    const table=$('study-tasks');
+    const labels=[tr('任务','Task'),tr('基线','Baseline'),tr('截至 R6','Best @ R6'),tr('绝对增益','Absolute gain')];
+    $('study-model').textContent=study.model;
+    table.setAttribute('aria-label',tr('选择推荐任务','Select a recommendation task'));
+    table.innerHTML=`<div class="or-cols or-labels">${labels.map(s=>`<span>${s}</span>`).join('')}</div>
+      ${study.tasks.map(t=>{
+        const cells=[t.name+' '+t.metric,t.baseline.toFixed(4),t.means.at(-1).toFixed(4),'+'+gain(t).toFixed(4)];
+        const description=labels.map((label,i)=>label+' '+cells[i]).join(', ');
+        return `<button type="button" class="or-cols" data-result="${t.id}" aria-controls="study-trace" aria-label="${description}">
+          <span><b>${t.name}</b><small>${t.metric}</small></span>
+          <span class="or-before">${cells[1]}</span><span>${cells[2]}</span><span class="or-gain">${cells[3]}</span>
+        </button>`;
+      }).join('')}`;
+    showTask(selected.id);
+  }
+
+  $('study-tasks').onclick=e=>{
+    const row=e.target.closest('[data-result]');
+    if(!row)return;
+    showTask(row.dataset.result);
+    const plot=$('study-trace');
+    if(innerWidth<=840 && plot.getBoundingClientRect().top<70)
+      plot.scrollIntoView({block:'start',behavior:ui.motion.matches?'instant':'smooth'});
+  };
+
+  function exportStudy(){
+    const fields=study.rounds.flatMap(n=>['best_r'+n+'_mean','best_r'+n+'_sd']);
+    const rows=study.tasks.map(t=>[t.name,t.dataset,t.metric,t.baseline.toFixed(4),
+      ...t.means.flatMap((v,i)=>[v.toFixed(4),t.std[i].toFixed(4)]),
+      gain(t).toFixed(4),study.runs]);
+    downloadCSV('six-round-results',[
+      ['task','dataset','metric','baseline',...fields,'absolute_gain','runs'],...rows
+    ]);
+  }
+
   function resultSummary(){
     const {tr,two}=ui;
     if(pane==='scores'){
@@ -119,7 +204,7 @@
     const {tr}=ui;
     if(!row[measure]){
       return measure==='minutes'
-        ?tr('论文按一位小数记录为 0.0 分钟，图中没有对应扇区。','The reported time rounds to 0.0 minutes, so there is no slice.')
+        ?tr('用时保留一位小数后为 0.0 分钟，图中没有对应扇区。','The time rounds to 0.0 minutes, so this step has no slice.')
         :tr('这一步未调用模型，也未消耗 token，图中没有对应扇区。','This step used no model calls or tokens, so there is no slice.');
     }
     const subject=row===focus?tr('这三步','These three steps'):tr('这一步','This step');
@@ -162,9 +247,9 @@
   }
   function costsView(){
     const {tr}=ui;
-    const total=tr('六项合计','All tasks');
+    const total=tr('六项合计','Total');
     const t=costRow();
-    const names=[tr('GPU 训练','GPU training'),tr('其他开销','Overhead'),tr('评测等剩余用时','Remaining time')];
+    const names=[tr('GPU 训练','GPU training'),tr('其他开销','Overhead'),tr('评测等剩余用时','Evaluation and other time')];
     const shares=[t.trainPct,t.overheadPct,100-t.trainPct-t.overheadPct];
     const [pass,fail,error]=t.checks;
     const count=pass+fail+error;
@@ -175,15 +260,15 @@
         ${[...tasks,totals].map(r=>`<button class="bm-cost-row" data-bm-cost="${r.id || 'total'}" aria-pressed="${r===t}">
           <b>${r.name || total}</b><span>${r.tokens.toFixed(r===totals?2:1)}M</span><span>${number(r.calls)}</span><span>${r.minutes.toFixed(1)}</span>
           <span>${r.checks.join(' / ')}</span></button>`).join('')}
-        <p>${tr('P / F / E 分别表示通过、未通过、检查出错。','P / F / E stand for passed, failed and checker error.')}</p>
+        <p>${tr('P / F / E 分别表示通过、未通过、检查出错。','P / F / E indicate passes, failures and errors during checks.')}</p>
       </div>
       <div class="bm-cost-summary">
-        <h3>${t.name || total} <small>· ${tr('两轮用时','Elapsed time')}</small></h3>
+        <h3>${t.name || total} <small>· ${tr('两轮用时','Time over two rounds')}</small></h3>
         <strong>${t.minutes.toFixed(1)} <small>${tr('分钟','min')}</small></strong>
         <div class="bm-stack">${shares.map((n,i)=>`<i class="bm-c${i}" style="width:${n}%"></i>`).join('')}</div>
         ${shares.map((n,i)=>`<div class="bm-key"><i class="bm-c${i}"></i>${names[i]} <b>${pct(n)}</b></div>`).join('')}
         <div class="bm-checks"><h4>${tr('正式检查','Formal checks')} · ${count}</h4>
-        <p>${checkText} ${t.probeChecks?tr('另有 4 次短测检查均通过。','Four additional probe checks passed.'):tr('检查记录与验证得分分开统计。','Checks are recorded separately from scores.')}</p></div>
+        <p>${checkText} ${t.probeChecks?tr('另有 4 次短测检查均通过。','Four additional probe checks passed.'):tr('检查记录与验证得分分开统计。','Check results are recorded separately from validation scores.')}</p></div>
       </div>
     </div>`;
   }
@@ -197,26 +282,29 @@
         ...tasks.map(t=>[run,t.name,t.dataset,t.metric,...t.values.map(x=>x.toFixed(4)),...t.values.slice(1).map(x=>((x/t.values[0]-1)*100).toFixed(2))])]:
       [['run','task','tokens_millions','llm_calls','minutes','training_pct','overhead_pct','check_pass','check_fail','check_error'],
         ...[...tasks,totals].map(t=>[run,t.name||'Total',t.tokens,t.calls,t.minutes,t.trainPct,t.overheadPct,...t.checks])];
+    downloadCSV(run+'-'+pane,rows);
+  }
+  function downloadCSV(name,rows){
     const csv=rows.map(r=>r.map(s=>'"'+String(s).replaceAll('"','""')+'"').join(',')).join('\r\n')+'\r\n';
     const a=document.createElement('a');
-    a.download='OpenRSE-'+run+'-'+pane+'.csv';
+    a.download='OpenRSE-'+name+'.csv';
     a.href=URL.createObjectURL(new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));
     document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
   }
   function draw(focusSelector){
     const {tr}=ui;
-    const titles={scores:tr('验证得分','Scores'),steps:tr('步骤消耗','Step usage'),costs:tr('任务成本','Task costs')};
+    const titles={scores:tr('验证得分','Scores'),steps:tr('旧版步骤消耗','Past step usage'),costs:tr('旧版任务成本','Past task costs')};
     const notes={
-      scores:tr('各任务单独计分，越高越好。虚线标出初始基线，变化率按表中四位小数计算。','Higher scores are better within each task. The dashed line marks the initial baseline. Changes use the four-decimal scores.'),
+      scores:tr('各任务单独计分，越高越好。虚线标出初始基线，变化率按表中四位小数计算。','Each task is scored separately. Higher is better. The dashed line marks the initial baseline. Relative changes use scores rounded to four decimal places.'),
       steps:measure==='minutes'
         ?tr(`短测按实际执行步骤计时。13 步独占用时合计 ${totals.exclusiveMinutes} 分钟，完整运行 ${totals.minutes.toFixed(1)} 分钟。`,
-            `Probe time is counted in the steps that ran it. The steps account for ${totals.exclusiveMinutes} of the ${totals.minutes.toFixed(1)} minutes elapsed.`)
+            `Probe time counts toward the steps that ran the probes. Exclusive time across all 13 steps totals ${totals.exclusiveMinutes} minutes. The full run took ${totals.minutes.toFixed(1)} minutes.`)
         :tr('点击扇区或步骤行查看该步骤的消耗，再次点击返回汇总。','Select a slice or step to see its share. Select it again to return to the summary.'),
-      costs:tr('其他开销指训练和评测之外的用时。剩余用时占比由 100% 减去训练和其他开销的占比得到。','Overhead excludes both training and evaluation. Remaining time is calculated as 100% minus the training and overhead shares.')
+      costs:tr('其他开销指训练和评测之外的用时。剩余用时占比由 100% 减去训练和其他开销的占比得到。','Overhead excludes training and evaluation. The remaining share is 100% minus the shares for training and overhead.')
     };
     const label=tr('下载当前视图的 CSV','Download CSV for this view');
-    $('bench-export').title=label;
-    $('bench-export').setAttribute('aria-label',label+' · '+titles[pane]);
+    $('coverage-export').title=label;
+    $('coverage-export').setAttribute('aria-label',label+' · '+titles[pane]);
     const view={scores:performanceView,steps:stepsView,costs:costsView}[pane]();
     const wasOpen=root.querySelector('details')?.open;
     root.innerHTML=`<div class="bm-head" role="group" aria-label="${tr('结果视图','Result view')}">${Object.entries(titles).map(([k,v])=>
@@ -224,8 +312,8 @@
       <div id="bm-body">${view}</div><p class="bm-note">${notes[pane]}</p>
       <details ${wasOpen?'open':''}><summary><span>${tr('结果摘要与评测范围','Results and evaluation protocol')}</span><code>${run}</code>${ui.icon('down')}</summary>
         <p><strong>${resultSummary()}</strong></p>
-        <p>${tr('论文第 5 节的六任务验证表和 13 步开销表记录了同一版本上的连续两轮实验，使用 AutoRSE 公开验证协议。TIGER 固定模型权重，只调整解码。OneTrans 使用 204,800 条验证样本。这里未使用隐藏测试集。','Section 5 reports two consecutive rounds per task on one fixed revision under AutoRSE public validation protocols. TIGER uses a fixed checkpoint. OneTrans uses 204,800 validation examples. These are public validation scores only.')}</p>
-        <p>${tr('成本与占比沿用原稿汇总，分项四舍五入后可能与合计略有差异。M 表示百万。更改上方的 Agent 配置不会重新运行这些实验。','Totals and shares follow the manuscript. Rounded entries may not sum exactly. M means million. Editing the playground does not rerun the experiments.')}</p>
+        <p>${tr('附录 B 给出各任务连续两轮的候选得分，使用 AutoRSE 公开验证集。TIGER 固定模型权重，只调整解码。OneTrans 使用 204,800 条验证样本。这里未使用隐藏测试集。','Appendix B reports candidate scores from two consecutive rounds on each task using AutoRSE’s public validation sets. TIGER keeps the weights fixed and changes only the decoding strategy. OneTrans uses 204,800 validation examples. The hidden test set is excluded.')}</p>
+        <p>${tr('步骤消耗和任务成本来自旧版两轮运行记录，分项四舍五入后可能与合计略有差异。M 表示百万。更改上方的 Agent 配置不会重新运行这些实验。','Step usage and task costs come from the earlier two-round run. Rounded entries may differ slightly from the totals. M means million. Editing the agent configuration does not rerun these experiments.')}</p>
         <p>LLM · ${source.model} &nbsp; / &nbsp; SHA-256 · ${source.revisionHashPrefix}…</p>
       </details>`;
     if(focusSelector)root.querySelector(focusSelector)?.focus({preventScroll:true});
@@ -237,8 +325,7 @@
     if(box.top<65||box.bottom>innerHeight)
       el.scrollIntoView({block:'start',behavior:ui.motion.matches?'instant':'smooth'});
   }
-  function showTask(id){pane='scores';taskId=costId=id;relative=false;draw('[data-bm-task="'+id+'"]')}
-  function render(ctx){ui=ctx;draw()}
+  function render(ctx){ui=ctx;renderStudy();draw()}
   root.onclick=e=>{
     const b=e.target.closest('button,[data-arc]');
     if(!b)return;
@@ -266,6 +353,7 @@
     if(d.bmTask)keepVisible('.bm-viz');
     if(d.bmCost)keepVisible('.bm-cost-summary');
   };
-  $('bench-export').onclick=exportCsv;
+  $('bench-export').onclick=exportStudy;
+  $('coverage-export').onclick=exportCsv;
   window.RSEBenchmark={render,showTask};
 })();

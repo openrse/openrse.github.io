@@ -25,7 +25,33 @@ assert.equal(tasks.length, 6);
 assert.equal(steps.length, 13);
 assert.deepEqual(tasks.map(t => t.id), config.tasks.map(t => t.id));
 
-// tab:audit, source order. No averaging scores from unlike metrics or tasks.
+// Section 5, Table 2. Baseline, cumulative best mean and SD at R2/4/6, absolute gain.
+const study=JSON.parse(JSON.stringify(context.window.RSEStudy));
+assert.equal(study.runs,3);
+assert.deepEqual(study.rounds,[2,4,6]);
+assert.equal(study.model,'deepseek-v4.1-flash-1017');
+assert.deepEqual(study.tasks.map(t=>[
+  t.id,t.baseline,...t.means.flatMap((v,i)=>[v,t.std[i]]),
+  Number((t.means.at(-1)-t.baseline).toFixed(4))
+]),[
+  ['tiger',     0.0145, 0.0178, 0.0011, 0.0185, 0.0015, 0.0185, 0.0015, 0.0040],
+  ['hstu',      0.0666, 0.0679, 0.0019, 0.0684, 0.0016, 0.0689, 0.0019, 0.0023],
+  ['intsr',     0.0388, 0.0416, 0.0004, 0.0479, 0.0065, 0.0528, 0.0054, 0.0140],
+  ['wukong',    0.9624, 0.9634, 0.0005, 0.9638, 0.0003, 0.9638, 0.0003, 0.0014],
+  ['rankmixer', 0.7468, 0.7496, 0.0014, 0.7519, 0.0026, 0.7595, 0.0041, 0.0127],
+  ['onetrans',  0.5455, 0.5903, 0.0237, 0.6188, 0.0421, 0.6279, 0.0429, 0.0824]
+]);
+for(const t of study.tasks){
+  const template=config.tasks.find(item=>item.id===t.id);
+  assert.equal(t.name,template.name);
+  assert.equal(t.dataset,template.dataset);
+  assert.equal(t.metric,template.metric.replace('Click AUC','AUC'));
+  assert.equal(t.std.length,study.rounds.length);
+  assert.equal(t.means.length,study.rounds.length);
+}
+
+// Appendix B, tab:coverage_audit, in the order of the two-round templates.
+// Resource usage comes from the earlier run, not the six-round study.
 assert.deepEqual(tasks.map(t => [t.id, ...t.values, t.minutes, t.trainPct, t.overheadPct,
   t.calls, t.tokens, ...t.checks]), [
   ['tiger',     0.0172, 0.0193, 0.0179,  54.3,  0.1, 83.3, 156,  7.3, 0, 0, 0],
@@ -44,7 +70,7 @@ assert.equal(tasks[5].validationSamples, 204800);
 assert.deepEqual([1, 2].map(i => tasks.filter(t => t.values[i] > t.values[0]).length), [6, 4]);
 assert.deepEqual(tasks.filter(t => t.values[2] < t.values[0]).map(t => t.id), ['hstu', 'onetrans']);
 
-// tab:step_audit. Durations rotate between rounded exclusive rows, inclusive
+// Historical tab:step_audit. Durations rotate between rounded exclusive rows, inclusive
 // probe times and run totals. Treat each reported precision independently.
 assert.deepEqual(steps.map(s => [s.id, s.key]), workflow.map(s => [s.id, s.key]));
 assert.deepEqual(steps.map(s => s.minutes), [0, 18.9, 8.7, 2.8, 12.1, 83.1, 159.2, 194.7, 33.3, 6.4, 0, 7.2, 0]);
@@ -80,4 +106,4 @@ for (const row of [...steps, focus]) {
   near(row.calls / totals.calls * 100, row.callPct, 0.1);
   near(row.minutes / totals.minutes * 100, row.wallPct, 0.1);
 }
-console.log('OpenRSE: 6 tasks, 13 pooled steps, 1,290 calls and 18 formal checks verified.');
+console.log('OpenRSE: 6 tasks at R2/R4/R6 verified. Separate two-round scores, 13 step costs, 1,290 calls and 18 checks verified.');

@@ -1,12 +1,34 @@
-// Transcribed from the OpenRSE manuscript, latex/sections/05_empirical.tex.
-// Tables tab:audit and tab:step_audit report public validation and pooled costs.
-// Dataset names and the more specific OneTrans "Click AUC" label follow the
-// task templates. These are fixed observations, independent of the playground.
+// OpenRSE §5, Table 2 (tab:audit). Each checkpoint reports the mean
+// and standard deviation of the running maximum over three runs.
+// Task order matches the paper, not the task selector or the coverage run.
+window.RSEStudy = {
+  model: 'deepseek-v4.1-flash-1017',
+  runs: 3,
+  rounds: [2, 4, 6],
+  tasks: [
+    {id:'tiger', name:'TIGER', dataset:'Amazon Beauty', metric:'NDCG@10',
+      baseline:0.0145, means:[0.0178, 0.0185, 0.0185], std:[0.0011, 0.0015, 0.0015]},
+    {id:'hstu', name:'HSTU', dataset:'Amazon Beauty', metric:'NDCG@10',
+      baseline:0.0666, means:[0.0679, 0.0684, 0.0689], std:[0.0019, 0.0016, 0.0019]},
+    {id:'intsr', name:'IntSR', dataset:'Amazon Kindle', metric:'Macro NDCG@10',
+      baseline:0.0388, means:[0.0416, 0.0479, 0.0528], std:[0.0004, 0.0065, 0.0054]},
+    {id:'wukong', name:'WuKong', dataset:'MovieLens Latest', metric:'AUC',
+      baseline:0.9624, means:[0.9634, 0.9638, 0.9638], std:[0.0005, 0.0003, 0.0003]},
+    {id:'rankmixer', name:'RankMixer', dataset:'Criteo-5M', metric:'AUC',
+      baseline:0.7468, means:[0.7496, 0.7519, 0.7595], std:[0.0014, 0.0026, 0.0041]},
+    {id:'onetrans', name:'OneTrans', dataset:'KuaiSAR v2', metric:'AUC',
+      baseline:0.5455, means:[0.5903, 0.6188, 0.6279], std:[0.0237, 0.0421, 0.0429]}
+  ]
+};
+
+// The scores below match the separate coverage study in Appendix B
+// (tab:coverage_audit). Costs, checks and the revision ID are historical
+// measurements for the two-round run, never the six-round study.
 window.RSEBenchData = {
   run: 'extensibility-20261203',
   source: {
-    manuscript: 'latex/sections/05_empirical.tex',
-    tables: ['tab:audit', 'tab:step_audit'],
+    manuscript: 'latex/sections/08_appendix.tex',
+    tables: ['tab:coverage_audit'],
     revisionHashPrefix: '626df1c29aa1',
     model: 'deepseek-v4.1-flash',
     rounds: 2,

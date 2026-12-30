@@ -59,11 +59,11 @@
     for (const {m} of methods) for (const p of m.papers) papers.set(p, (papers.get(p) || 0) + 1);
     const total = methods.length;
     const resultCount = n => tr(n+' 种方法',n+(n === 1 ? ' method':' methods'));
-    const searchLabel = tr('搜索方法、论文或配置键','Search methods, papers or keys');
+    const searchLabel = tr('搜索方法、论文或配置键','Search methods, papers or config keys');
     const allSteps = tr('全部步骤','All steps');
     const allPapers = tr('全部论文','All papers');
     const clearLabel = tr('清空搜索','Clear search');
-    const resetLabel = tr('清除筛选','Reset filters');
+    const resetLabel = tr('清除筛选','Clear filters');
     const stepText = n => tr('第 '+two(n)+' 步','Step '+two(n));
     const option = (value,label,selected) => '<option value="'+esc(value)+'"'+(selected?' selected':'')+'>'+esc(label)+'</option>';
     root.innerHTML = `
@@ -75,7 +75,7 @@
       </div>
       <div class="mb-tools">
         <div class="mb-search">${magnifier}
-          <input id="mb-query" type="search" autocomplete="off" spellcheck="false" aria-label="${searchLabel}" placeholder="${searchLabel}" value="${esc(state.query)}">
+          <input id="mb-query" type="search" autocomplete="off" spellcheck="false" aria-label="${searchLabel}" placeholder="${en?'Methods, papers or config keys':searchLabel}" value="${esc(state.query)}">
           <button id="mb-clear" type="button" aria-label="${clearLabel}" title="${clearLabel}">${icon('close')}</button>
         </div>
         <div class="select-wrap"><select id="mb-step" aria-label="${tr('按步骤筛选','Filter by step')}"></select>${icon('down')}</div>
@@ -108,9 +108,9 @@
       const copyLabel = tr('复制片段','Copy snippet');
       detail.className = 'p'+stage;
       const refs = m.papers.length ? `
-        <div class="mb-reference-label">${tr('相关论文','Related papers')} <span>${tr('点击查看同一论文关联的方法','Select a paper to see its methods')}</span></div>
+        <div class="mb-reference-label">${tr('相关论文','Related papers')} <span>${tr('点击查看同一论文关联的方法','Select a paper to see related methods')}</span></div>
         <div class="mb-related">${m.papers.map(p => {
-          const hint = tr('查看 '+p+' 关联的 '+resultCount(papers.get(p)), 'Show '+resultCount(papers.get(p))+' mapped to '+p);
+          const hint = tr('查看 '+p+' 关联的 '+resultCount(papers.get(p)), 'Show '+resultCount(papers.get(p))+' linked to '+p);
           return `<button type="button" data-mb-ref="${esc(p)}" aria-label="${esc(hint)}" title="${esc(paperTitles[p] || p)}" aria-pressed="${state.paper===p}">${esc(p)}<span>${papers.get(p)}</span></button>`;
         }).join('')}</div>` : `
         <div class="mb-reference-label">${tr('论文中的任务示例','Example tasks in the paper')}</div>
@@ -126,7 +126,7 @@
         </div>
         <div class="mb-actions">
           ${canOpen?`<button type="button" class="plain" id="mb-open">${icon('branch')}${tr('在工作流中查看','View in workflow')}</button>`:''}
-          ${canApply?`<button type="button" class="pill hot" id="mb-apply">${tr('用于配置','Use in YAML')}${icon('right')}</button>`:''}
+          ${canApply?`<button type="button" class="pill hot" id="mb-apply">${tr('用于配置','Apply to config')}${icon('right')}</button>`:''}
         </div>`;
     }
 
@@ -174,8 +174,8 @@
         list.replaceChildren(); detail.replaceChildren();
         const shared = state.step===6 || /^(?:step)?0?6$/i.test(normalize(state.query));
         empty.innerHTML = `<p>${shared?
-          tr('所有任务共用仓库分析步骤，无需单独选择方法。','All tasks share the repository analysis step. It requires no method selection.'):
-          tr('没有符合条件的方法。试试其他关键词，或清除筛选。','No methods match. Try a different term or reset the filters.')}</p>
+          tr('所有任务共用仓库分析步骤，无需单独选择方法。','All tasks share the same repository analysis step. No method selection is needed.'):
+          tr('没有符合条件的方法。试试其他关键词，或清除筛选。','No methods match. Try another keyword or clear the filters.')}</p>
           ${shared && openStep?`<button type="button" class="plain" id="mb-shared">${icon('branch')}${tr('查看第 06 步','View step 06')}</button>`:''}
           <button type="button" class="plain" id="mb-show-all">${tr('显示全部方法','Show all methods')}${icon('right')}</button>`;
         return;
